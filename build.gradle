@@ -20,10 +20,10 @@ version = "0.0.1-SNAPSHOT"
 description = ""
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
-assert System.properties["java.specification.version"] == "17" || "21" || "24"
+assert (System.properties["java.specification.version"] as Integer) >= 21 : "Java 21 or later is required to build this project"
 
 ext {
     springProfiles = ""
