@@ -56,6 +56,8 @@ export default tseslint.config(
       ],
       '@angular-eslint/relative-url-prefix': 'error',
       '@typescript-eslint/consistent-type-definitions': 'off',
+      // JHipster models are plain classes that are routinely created from object literals (e.g. `const account: Account = { ... }`)
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
       '@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
       '@typescript-eslint/explicit-module-boundary-types': 'off',
       '@typescript-eslint/member-ordering': [

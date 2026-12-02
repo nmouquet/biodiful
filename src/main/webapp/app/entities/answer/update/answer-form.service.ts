@@ -85,7 +85,7 @@ export class AnswerFormService {
   }
 
   getAnswer(form: AnswerFormGroup): IAnswer | NewAnswer {
-    return this.convertAnswerRawValueToAnswer(form.getRawValue() as AnswerFormRawValue | NewAnswerFormRawValue);
+    return this.convertAnswerRawValueToAnswer(form.getRawValue());
   }
 
   resetForm(form: AnswerFormGroup, answer: AnswerFormGroupInput): void {

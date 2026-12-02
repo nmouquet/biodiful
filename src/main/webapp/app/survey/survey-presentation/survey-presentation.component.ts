@@ -81,7 +81,7 @@ export class SurveyPresentationComponent implements OnInit {
   // }
 
   htmlToPlaintext(text: string): string {
-    return text ? String(text).replace(/<[^>]+>/gm, ' ') : '';
+    return text ? text.replace(/<[^>]+>/gm, ' ') : '';
   }
 
   reloadParentIframe(): void {

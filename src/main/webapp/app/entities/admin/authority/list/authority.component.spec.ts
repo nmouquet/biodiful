@@ -60,9 +60,7 @@ describe('Authority Management Component', () => {
         of(
           new HttpResponse({
             body: [{ name: '572a7ecc-bf76-43f4-8026-46b42fba586d' }],
-            headers: new HttpHeaders({
-              link: '<http://localhost/api/foo?page=1&size=20>; rel="next"',
-            }),
+            headers: new HttpHeaders().set('link', '<http://localhost/api/foo?page=1&size=20>; rel="next"'),
           }),
         ),
       )
@@ -70,9 +68,10 @@ describe('Authority Management Component', () => {
         of(
           new HttpResponse({
             body: [{ name: 'c56c1cf7-aca8-48fe-ad81-eeebbf872cb1' }],
-            headers: new HttpHeaders({
-              link: '<http://localhost/api/foo?page=0&size=20>; rel="prev",<http://localhost/api/foo?page=2&size=20>; rel="next"',
-            }),
+            headers: new HttpHeaders().set(
+              'link',
+              '<http://localhost/api/foo?page=0&size=20>; rel="prev",<http://localhost/api/foo?page=2&size=20>; rel="next"',
+            ),
           }),
         ),
       );
