@@ -10,7 +10,7 @@ plugins {
     id "jhipster.code-quality-conventions"
     id "org.liquibase.gradle"
     id "jhipster.node-gradle-conventions"
-    id "com.heroku.sdk.heroku-gradle" version "1.0.4"
+    id "com.heroku.sdk.heroku-gradle" version "3.0.0"
     // jhipster-needle-gradle-plugins - JHipster will add additional gradle plugins here
 }
 
