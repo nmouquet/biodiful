@@ -2,13 +2,14 @@
 
 import globals from 'globals';
 import prettier from 'eslint-plugin-prettier/recommended';
+import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import eslint from '@eslint/js';
 // For a detailed explanation, visit: https://github.com/angular-eslint/angular-eslint/blob/main/docs/CONFIGURING_FLAT_CONFIG.md
 import angular from 'angular-eslint';
 // jhipster-needle-eslint-add-import - JHipster will add additional import here
 
-export default tseslint.config(
+export default defineConfig(
   {
     languageOptions: {
       globals: {
