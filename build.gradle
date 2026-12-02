@@ -170,7 +170,7 @@ dependencies {
     annotationProcessor "org.hibernate.orm:hibernate-jpamodelgen"
     developmentOnly "org.springframework.boot:spring-boot-docker-compose"
     // AWS SDK for S3
-    implementation platform("software.amazon.awssdk:bom:2.29.45")
+    implementation platform("software.amazon.awssdk:bom:2.59.15")
     implementation "software.amazon.awssdk:s3"
     // jhipster-needle-gradle-dependency - JHipster will add additional dependencies here
 }
