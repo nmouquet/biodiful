@@ -90,12 +90,10 @@ export class AnswerFormService {
 
   resetForm(form: AnswerFormGroup, answer: AnswerFormGroupInput): void {
     const answerRawValue = this.convertAnswerToAnswerRawValue({ ...this.getFormDefaults(), ...answer });
-    form.reset(
-      {
-        ...answerRawValue,
-        id: { value: answerRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */,
-    );
+    form.reset({
+      ...answerRawValue,
+      id: { value: answerRawValue.id, disabled: true },
+    });
   }
 
   private getFormDefaults(): AnswerFormDefaults {
