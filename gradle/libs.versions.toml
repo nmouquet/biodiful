@@ -1,6 +1,6 @@
 [versions]
 jacoco = "0.8.16"
-checkstyle = "10.26.1"
+checkstyle = "14.5.0"
 # jhipster-needle-gradle-dependency-catalog-version - JHipster will add additional versions for convention plugins heref
 
 [libraries]
