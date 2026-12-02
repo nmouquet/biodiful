@@ -5,7 +5,7 @@ const {
 } = require('./tsconfig.json');
 
 module.exports = {
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|dayjs/esm)'],
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|dayjs/esm|uuid/)'],
   globals: {
     __VERSION__: 'test',
   },
