@@ -145,7 +145,11 @@ class S3ServiceTest {
         // Page 1: 1000 objects, truncated with a continuation token pointing to page 2
         List<S3Object> page1Objects = new ArrayList<>();
         for (int i = 0; i < 1000; i++) {
-            page1Objects.add(S3Object.builder().key("big-folder/image" + i + ".jpg").build());
+            page1Objects.add(
+                S3Object.builder()
+                    .key("big-folder/image" + i + ".jpg")
+                    .build()
+            );
         }
         ListObjectsV2Response page1 = ListObjectsV2Response.builder()
             .contents(page1Objects)
@@ -156,7 +160,11 @@ class S3ServiceTest {
         // Page 2: remaining 500 objects, not truncated (last page)
         List<S3Object> page2Objects = new ArrayList<>();
         for (int i = 1000; i < 1500; i++) {
-            page2Objects.add(S3Object.builder().key("big-folder/image" + i + ".jpg").build());
+            page2Objects.add(
+                S3Object.builder()
+                    .key("big-folder/image" + i + ".jpg")
+                    .build()
+            );
         }
         ListObjectsV2Response page2 = ListObjectsV2Response.builder().contents(page2Objects).isTruncated(false).build();
 

@@ -50,7 +50,8 @@ public class ChallengerPoolAsserts {
             .satisfies(a -> assertThat(a.getPoolOrder()).as("check poolOrder").isEqualTo(expected.getPoolOrder()))
             .satisfies(a -> assertThat(a.getChallengersURL()).as("check challengersURL").isEqualTo(expected.getChallengersURL()))
             .satisfies(a -> assertThat(a.getNumberOfMatches()).as("check numberOfMatches").isEqualTo(expected.getNumberOfMatches()))
-            .satisfies(a -> assertThat(a.getMatchesDescription()).as("check matchesDescription").isEqualTo(expected.getMatchesDescription())
+            .satisfies(a ->
+                assertThat(a.getMatchesDescription()).as("check matchesDescription").isEqualTo(expected.getMatchesDescription())
             );
     }
 

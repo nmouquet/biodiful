@@ -46,8 +46,7 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, PathPatternRequestMatcher.Builder mvc) throws Exception {
-        http
-            .cors(withDefaults())
+        http.cors(withDefaults())
             .csrf(csrf -> csrf.disable())
             //.addFilterBefore(angularRouteFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)

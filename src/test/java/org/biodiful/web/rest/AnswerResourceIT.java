@@ -64,7 +64,7 @@ class AnswerResourceIT {
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
     private static Random random = new Random();
-    private static AtomicLong longCount = new AtomicLong(random.nextInt() + (2 * Integer.MAX_VALUE));
+    private static AtomicLong longCount = new AtomicLong(random.nextInt() + 2 * Integer.MAX_VALUE);
 
     @Autowired
     private ObjectMapper om;
@@ -154,7 +154,11 @@ class AnswerResourceIT {
         answersDTO.add(answerMapper.toDto(answer));
         answersDTO.add(answerMapper.toDto(createSecondEntity()));
         restAnswerMockMvc
-            .perform(post(ENTITY_API_URL + "/all").contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(answersDTO)))
+            .perform(
+                post(ENTITY_API_URL + "/all")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(answersDTO))
+            )
             .andExpect(status().isCreated());
 
         // Validate the Answer in the database
