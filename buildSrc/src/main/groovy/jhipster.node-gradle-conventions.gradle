@@ -4,7 +4,7 @@ plugins {
 
 if (project.hasProperty("nodeInstall")) {
     node {
-        version = "22.23.5"
+        version = "26.14.0"
         npmVersion = "11.21.3"
         download = true
     }
