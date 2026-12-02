@@ -1,6 +1,6 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { of } from 'rxjs';
 
 import MetricsComponent from './metrics.component';
@@ -16,7 +16,7 @@ describe('MetricsComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [MetricsComponent],
-      providers: [provideHttpClient()],
+      providers: [provideHttpClient(withXhr())],
     })
       .overrideTemplate(MetricsComponent, '')
       .compileComponents();

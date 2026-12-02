@@ -1,10 +1,11 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import SharedModule from '../shared.module';
 import { IFilterOptions } from './filter.model';
 
 @Component({
   selector: 'jhi-filter',
   imports: [SharedModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './filter.component.html',
 })
 export default class FilterComponent {

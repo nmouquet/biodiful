@@ -1,4 +1,4 @@
-import { Component, NgZone, OnInit, WritableSignal, computed, inject, signal } from '@angular/core';
+import { Component, NgZone, OnInit, WritableSignal, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
 import { ActivatedRoute, Data, ParamMap, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription, combineLatest, filter, tap } from 'rxjs';
@@ -21,6 +21,7 @@ import { ISurvey } from '../survey.model';
   selector: 'jhi-survey',
   templateUrl: './survey.component.html',
   styleUrl: './survey.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterModule, FormsModule, SharedModule, SortDirective, SortByDirective, InfiniteScrollDirective],
 })
 export class SurveyComponent implements OnInit {

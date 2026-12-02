@@ -1,5 +1,5 @@
 import { TestBed, fakeAsync, inject, tick, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
@@ -13,7 +13,7 @@ describe('ActivateComponent', () => {
     TestBed.configureTestingModule({
       imports: [ActivateComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         {
           provide: ActivatedRoute,
           useValue: { queryParams: of({ key: 'ABC123' }) },

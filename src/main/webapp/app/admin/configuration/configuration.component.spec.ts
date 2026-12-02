@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { of } from 'rxjs';
 
 import ConfigurationComponent from './configuration.component';
@@ -14,7 +14,7 @@ describe('ConfigurationComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ConfigurationComponent],
-      providers: [provideHttpClient(), ConfigurationService],
+      providers: [provideHttpClient(withXhr()), ConfigurationService],
     })
       .overrideTemplate(ConfigurationComponent, '')
       .compileComponents();

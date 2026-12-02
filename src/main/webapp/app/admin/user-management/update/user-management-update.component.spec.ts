@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, inject, tick, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
@@ -19,7 +19,7 @@ describe('User Management Update Component', () => {
     TestBed.configureTestingModule({
       imports: [UserManagementUpdateComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         FormBuilder,
         {
           provide: ActivatedRoute,

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient, withXhr } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 
 import HealthComponent from './health.component';
@@ -14,7 +14,7 @@ describe('HealthComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HealthComponent],
-      providers: [provideHttpClient()],
+      providers: [provideHttpClient(withXhr())],
     })
       .overrideTemplate(HealthComponent, '')
       .compileComponents();

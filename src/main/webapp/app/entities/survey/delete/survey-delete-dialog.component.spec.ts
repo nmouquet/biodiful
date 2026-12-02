@@ -1,7 +1,7 @@
 jest.mock('@ng-bootstrap/ng-bootstrap');
 
 import { ComponentFixture, TestBed, fakeAsync, inject, tick } from '@angular/core/testing';
-import { HttpResponse, provideHttpClient } from '@angular/common/http';
+import { HttpResponse, provideHttpClient, withXhr } from '@angular/common/http';
 import { of } from 'rxjs';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
@@ -18,7 +18,7 @@ describe('Survey Management Delete Component', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [SurveyDeleteDialogComponent],
-      providers: [provideHttpClient(), NgbActiveModal],
+      providers: [provideHttpClient(withXhr()), NgbActiveModal],
     })
       .overrideTemplate(SurveyDeleteDialogComponent, '')
       .compileComponents();

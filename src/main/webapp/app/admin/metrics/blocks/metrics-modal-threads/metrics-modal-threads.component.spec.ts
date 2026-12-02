@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { ThreadState } from '../../metrics.model';
@@ -13,7 +13,7 @@ describe('MetricsModalThreadsComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [MetricsModalThreadsComponent],
-      providers: [provideHttpClient(), NgbActiveModal],
+      providers: [provideHttpClient(withXhr()), NgbActiveModal],
     })
       .overrideTemplate(MetricsModalThreadsComponent, '')
       .compileComponents();

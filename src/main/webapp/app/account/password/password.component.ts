@@ -1,4 +1,4 @@
-import { Component, Injector, OnInit, Signal, inject, signal } from '@angular/core';
+import { Component, Injector, OnInit, Signal, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 
@@ -11,6 +11,7 @@ import PasswordStrengthBarComponent from './password-strength-bar/password-stren
 @Component({
   selector: 'jhi-password',
   imports: [SharedModule, FormsModule, ReactiveFormsModule, PasswordStrengthBarComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './password.component.html',
 })
 export default class PasswordComponent implements OnInit {

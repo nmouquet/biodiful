@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angul
 import { Router, TitleStrategy } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 
-import { Component, NgZone, DOCUMENT } from '@angular/core';
+import { Component, NgZone, DOCUMENT, ChangeDetectionStrategy } from '@angular/core';
 import { of } from 'rxjs';
 import { InterpolatableTranslationObject, LangChangeEvent, TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -229,6 +229,7 @@ describe('MainComponent', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '',
 })
 export class BlankComponent {}

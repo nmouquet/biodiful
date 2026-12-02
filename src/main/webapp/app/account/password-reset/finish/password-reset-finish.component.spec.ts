@@ -1,6 +1,6 @@
 import { ElementRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, inject, tick } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -16,7 +16,7 @@ describe('PasswordResetFinishComponent', () => {
     fixture = TestBed.configureTestingModule({
       imports: [PasswordResetFinishComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         FormBuilder,
         {
           provide: ActivatedRoute,

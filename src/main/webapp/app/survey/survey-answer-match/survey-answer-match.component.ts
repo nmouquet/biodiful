@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Challenger } from 'app/shared/model/challenger.model';
 import SharedModule from 'app/shared/shared.module';
 
@@ -7,6 +7,7 @@ import SharedModule from 'app/shared/shared.module';
   templateUrl: './survey-answer-match.component.html',
   standalone: true,
   styleUrl: './survey-answer-match.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedModule],
 })
 export class SurveyAnswerMatchComponent {

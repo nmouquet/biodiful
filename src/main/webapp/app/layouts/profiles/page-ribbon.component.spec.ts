@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { of } from 'rxjs';
 
 import { ProfileInfo } from 'app/layouts/profiles/profile-info.model';
@@ -15,7 +15,7 @@ describe('Page Ribbon Component', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [PageRibbonComponent],
-      providers: [provideHttpClient()],
+      providers: [provideHttpClient(withXhr())],
     })
       .overrideTemplate(PageRibbonComponent, '')
       .compileComponents();

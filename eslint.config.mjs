@@ -38,6 +38,9 @@ export default tseslint.config(
     },
     processor: angular.processInlineTemplates,
     rules: {
+      // Angular 22 made OnPush the default; the v22 migration marked existing components as Eager to keep their behavior.
+      // Moving them to OnPush is a separate refactoring.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       '@angular-eslint/component-selector': [
         'error',
         {

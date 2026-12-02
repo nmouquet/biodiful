@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 import SharedModule from 'app/shared/shared.module';
@@ -8,6 +8,7 @@ import { IAnswer } from '../answer.model';
 @Component({
   selector: 'jhi-answer-detail',
   templateUrl: './answer-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedModule, RouterModule, FormatMediumDatetimePipe],
 })
 export class AnswerDetailComponent {

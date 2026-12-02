@@ -1,4 +1,4 @@
-import { Component, ElementRef, Renderer2, effect, inject, input } from '@angular/core';
+import { Component, ElementRef, Renderer2, effect, inject, input, ChangeDetectionStrategy } from '@angular/core';
 
 import SharedModule from 'app/shared/shared.module';
 
@@ -6,6 +6,7 @@ import SharedModule from 'app/shared/shared.module';
   selector: 'jhi-password-strength-bar',
   imports: [SharedModule],
   templateUrl: './password-strength-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './password-strength-bar.component.scss',
 })
 export default class PasswordStrengthBarComponent {

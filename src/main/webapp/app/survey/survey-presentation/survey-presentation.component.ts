@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ISurvey } from 'app/entities/survey/survey.model';
 import { Subject, catchError, tap } from 'rxjs';
@@ -17,6 +17,7 @@ import { Meta } from '@angular/platform-browser';
   styleUrl: 'survey-presentation.scss',
   standalone: true,
   imports: [RouterModule, SharedModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None,
 })
 export class SurveyPresentationComponent implements OnInit {

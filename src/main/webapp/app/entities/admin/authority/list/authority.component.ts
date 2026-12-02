@@ -1,4 +1,4 @@
-import { Component, NgZone, OnInit, inject, signal } from '@angular/core';
+import { Component, NgZone, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Data, ParamMap, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription, combineLatest, filter, tap } from 'rxjs';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -14,6 +14,7 @@ import { AuthorityDeleteDialogComponent } from '../delete/authority-delete-dialo
 @Component({
   selector: 'jhi-authority',
   templateUrl: './authority.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterModule, FormsModule, SharedModule, SortDirective, SortByDirective],
 })
 export class AuthorityComponent implements OnInit {

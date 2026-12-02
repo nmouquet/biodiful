@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { HttpResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -16,6 +16,7 @@ import { AnswerFormGroup, AnswerFormService } from './answer-form.service';
 @Component({
   selector: 'jhi-answer-update',
   templateUrl: './answer-update.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedModule, FormsModule, ReactiveFormsModule],
 })
 export class AnswerUpdateComponent implements OnInit {

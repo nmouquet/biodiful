@@ -1,7 +1,7 @@
 jest.mock('app/core/auth/account.service');
 
-import { Component, ElementRef, WritableSignal, signal, viewChild } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { Component, ElementRef, WritableSignal, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -12,6 +12,7 @@ import HasAnyAuthorityDirective from './has-any-authority.directive';
 
 @Component({
   imports: [HasAnyAuthorityDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ` <div *jhiHasAnyAuthority="'ROLE_ADMIN'" #content></div> `,
 })
 class TestHasAnyAuthorityDirectiveComponent {
@@ -25,7 +26,7 @@ describe('HasAnyAuthorityDirective tests', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TestHasAnyAuthorityDirectiveComponent, TranslateModule.forRoot()],
-      providers: [provideHttpClient(), AccountService],
+      providers: [provideHttpClient(withXhr()), AccountService],
     });
   }));
 

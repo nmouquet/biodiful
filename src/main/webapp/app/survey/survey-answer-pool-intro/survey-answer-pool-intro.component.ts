@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import SharedModule from 'app/shared/shared.module';
 
 @Component({
@@ -6,6 +6,7 @@ import SharedModule from 'app/shared/shared.module';
   standalone: true,
   imports: [SharedModule],
   templateUrl: './survey-answer-pool-intro.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './survey-answer-pool-intro.component.scss',
 })
 export class SurveyAnswerPoolIntroComponent {

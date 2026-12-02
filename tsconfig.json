@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "baseUrl": "src/main/webapp/",
     "outDir": "./build/out-tsc/root",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
@@ -9,7 +8,6 @@
     "noFallthroughCasesInSwitch": true,
     "sourceMap": true,
     "declaration": false,
-    "downlevelIteration": true,
     "experimentalDecorators": true,
     "moduleResolution": "bundler",
     "importHelpers": true,
@@ -19,6 +17,10 @@
     "target": "es2022",
     "module": "es2020",
     "types": [],
+    "paths": {
+      "app/*": ["./src/main/webapp/app/*"],
+      "environments/*": ["./src/main/webapp/environments/*"]
+    },
     "lib": ["es2022", "dom"]
   },
   "references": [

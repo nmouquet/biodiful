@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -12,6 +12,7 @@ import { PUBLICATIONS, Publication } from '../about/about/publications.data';
   templateUrl: './survey-detail.component.html',
   styleUrl: './survey-detail.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslateDirective, RouterModule],
 })
 export default class SurveyDetailComponent implements OnInit {
