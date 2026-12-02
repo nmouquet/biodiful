@@ -4,7 +4,7 @@ import { ISurvey } from 'app/entities/survey/survey.model';
 import { Subject, catchError, tap } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { SurveyService } from 'app/entities/survey/service/survey.service';
-import { CommonModule } from '@angular/common';
+
 import SharedModule from 'app/shared/shared.module';
 import { Account } from 'app/core/auth/account.model';
 import { AccountService } from 'app/core/auth/account.service';
@@ -16,7 +16,7 @@ import { Meta } from '@angular/platform-browser';
   templateUrl: './survey-presentation.component.html',
   styleUrl: 'survey-presentation.scss',
   standalone: true,
-  imports: [CommonModule, RouterModule, SharedModule],
+  imports: [RouterModule, SharedModule],
   encapsulation: ViewEncapsulation.None,
 })
 export class SurveyPresentationComponent implements OnInit {

@@ -1,52 +1,69 @@
-<div *ngIf="survey; else notFound">
-  <!-- TITRE -->
-  <div class="row justify-content-center">
-    <h1 class="display-4">{{ survey.name[currentLang()] }}</h1>
+@if (survey) {
+  <div>
+    <!-- TITRE -->
+    <div class="row justify-content-center">
+      <h1 class="display-4">{{ survey.name[currentLang()] }}</h1>
+    </div>
+    <div class="mt-4">
+      @if (imagePath()) {
+        <img [src]="imagePath()" [alt]="survey.name[currentLang()]" class="survey-image" />
+      }
+      @if (survey.imageCredit) {
+        <small class="image-credit">{{ survey.imageCredit }}</small>
+      }
+      @for (para of survey.longDescription[currentLang()]; track para) {
+        <p class="lead">
+          {{ para }}
+        </p>
+      }
+    </div>
+    <!-- PARTENAIRES -->
+    @if (partners.length > 0) {
+      <div class="mt-4">
+        <h4 jhiTranslate="about.partners">Partners</h4>
+        <ul>
+          @for (partner of partners; track partner) {
+            <li>
+              @if (partner.url) {
+                <a [href]="partner.url" target="_blank" rel="noopener noreferrer">
+                  {{ partner.name }}
+                </a>
+              } @else {
+                {{ partner.name }}
+              }
+              <span class="text-muted"> — {{ partner.location }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+    <!-- PUBLICATIONS -->
+    @if (publications.length > 0) {
+      <div class="mt-4">
+        <h4 jhiTranslate="about.publications">Publications</h4>
+        <ul>
+          @for (pub of publications; track pub) {
+            <li class="mb-3">
+              @if (pub.url) {
+                <a [href]="pub.url" target="_blank">{{ pub.title }}</a>
+              } @else {
+                {{ pub.title }}
+              }
+              {{ pub.authors }}
+            </li>
+          }
+        </ul>
+      </div>
+    }
+    <!-- RETOUR -->
+    <div class="py-3">
+      <a [routerLink]="['/']" jhiTranslate="about.survey.list">← Voir la liste des campagnes</a>
+    </div>
   </div>
-
-  <div class="mt-4">
-    <img *ngIf="imagePath()" [src]="imagePath()" [alt]="survey.name[currentLang()]" class="survey-image" />
-    <small *ngIf="survey.imageCredit" class="image-credit">{{ survey.imageCredit }}</small>
-    <p *ngFor="let para of survey.longDescription[currentLang()]" class="lead">
-      {{ para }}
-    </p>
-  </div>
-
-  <!-- PARTENAIRES -->
-  <div class="mt-4" *ngIf="partners.length > 0">
-    <h4 jhiTranslate="about.partners">Partners</h4>
-    <ul>
-      <li *ngFor="let partner of partners">
-        <a *ngIf="partner.url; else noLink" [href]="partner.url" target="_blank" rel="noopener noreferrer">
-          {{ partner.name }}
-        </a>
-        <ng-template #noLink>{{ partner.name }}</ng-template>
-        <span class="text-muted"> — {{ partner.location }}</span>
-      </li>
-    </ul>
-  </div>
-
-  <!-- PUBLICATIONS -->
-  <div class="mt-4" *ngIf="publications.length > 0">
-    <h4 jhiTranslate="about.publications">Publications</h4>
-    <ul>
-      <li class="mb-3" *ngFor="let pub of publications">
-        <a *ngIf="pub.url; else noUrl" [href]="pub.url" target="_blank">{{ pub.title }}</a>
-        <ng-template #noUrl>{{ pub.title }}</ng-template>
-        {{ pub.authors }}
-      </li>
-    </ul>
-  </div>
-
-  <!-- RETOUR -->
-  <div class="py-3">
-    <a [routerLink]="['/']" jhiTranslate="about.survey.list">← Voir la liste des campagnes</a>
-  </div>
-</div>
-
-<!-- SURVEY INTROUVABLE -->
-<ng-template #notFound>
+} @else {
   <div class="row justify-content-center mt-4">
     <p jhiTranslate="error.http.404">Survey not found.</p>
   </div>
-</ng-template>
+}
+
+<!-- SURVEY INTROUVABLE -->

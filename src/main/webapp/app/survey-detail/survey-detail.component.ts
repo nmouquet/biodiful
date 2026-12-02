@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { TranslateDirective } from 'app/shared/language';
@@ -12,7 +12,7 @@ import { PUBLICATIONS, Publication } from '../about/about/publications.data';
   templateUrl: './survey-detail.component.html',
   styleUrl: './survey-detail.scss',
   standalone: true,
-  imports: [CommonModule, TranslateDirective, RouterModule],
+  imports: [TranslateDirective, RouterModule],
 })
 export default class SurveyDetailComponent implements OnInit {
   survey: Survey | undefined;

@@ -12,32 +12,34 @@
     <p jhiTranslate="home.survey.open">Campagnes en cours :</p>
 
     <ul>
-      <li *ngFor="let survey of openSurveys()">
-        <a [routerLink]="['/survey', survey.id, 'present']">{{ survey.surveyName }}</a>
-      </li>
+      @for (survey of openSurveys(); track survey.id) {
+        <li>
+          <a [routerLink]="['/survey', survey.id, 'present']">{{ survey.surveyName }}</a>
+        </li>
+      }
     </ul>
 
-    <div *ngIf="account() !== null; else loggedOut">
-      <div class="alert alert-success">
-        <ng-container *ngIf="account() as accountRef">
-          <span id="home-logged-message" jhiTranslate="home.logged.message" [translateValues]="{ username: accountRef.login }">
-            You are logged in as user "{{ accountRef.login }}".
-          </span>
-        </ng-container>
-
-        <p class="mt-3" jhiTranslate="home.survey.closed">Campagnes fermées:</p>
-
-        <ul>
-          <li *ngFor="let survey of closedSurveys()">
-            <a [routerLink]="['/survey', survey.id, 'present']">{{ survey.surveyName }}</a>
-          </li>
-        </ul>
+    @if (account() !== null) {
+      <div>
+        <div class="alert alert-success">
+          @if (account(); as accountRef) {
+            <span id="home-logged-message" jhiTranslate="home.logged.message" [translateValues]="{ username: accountRef.login }">
+              You are logged in as user "{{ accountRef.login }}".
+            </span>
+          }
+          <p class="mt-3" jhiTranslate="home.survey.closed">Campagnes fermées:</p>
+          <ul>
+            @for (survey of closedSurveys(); track survey.id) {
+              <li>
+                <a [routerLink]="['/survey', survey.id, 'present']">{{ survey.surveyName }}</a>
+              </li>
+            }
+          </ul>
+        </div>
       </div>
-    </div>
-
-    <ng-template #loggedOut>
+    } @else {
       <!-- keep your commented login/register blocks if you want -->
-    </ng-template>
+    }
 
     <a href="#" [routerLink]="['/about']" jhiTranslate="home.more">En savoir plus</a>
   </div>

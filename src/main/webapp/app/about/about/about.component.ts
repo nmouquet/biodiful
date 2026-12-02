@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterModule } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { TranslateDirective } from 'app/shared/language';
@@ -12,7 +12,7 @@ import { PUBLICATIONS } from './publications.data';
   templateUrl: './about.component.html',
   styleUrl: './about.scss',
   standalone: true,
-  imports: [CommonModule, TranslateDirective, RouterModule],
+  imports: [TranslateDirective, RouterModule],
 })
 export default class AboutComponent implements OnInit {
   surveys = SURVEYS;
