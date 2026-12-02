@@ -12,6 +12,8 @@ public interface SurveyMapper extends EntityMapper<SurveyDTO, Survey> {
     @Mapping(target = "removeChallengerPool", ignore = true)
     Survey toEntity(SurveyDTO dto);
 
+    @Named("partialUpdate")
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "removeChallengerPool", ignore = true)
     void partialUpdate(@MappingTarget Survey entity, SurveyDTO dto);
 }
