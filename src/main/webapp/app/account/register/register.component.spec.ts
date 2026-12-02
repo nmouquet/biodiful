@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, inject, tick, waitForAsync } from
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
 import { of, throwError } from 'rxjs';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { EMAIL_ALREADY_USED_TYPE, LOGIN_ALREADY_USED_TYPE } from 'app/config/error.constants';
 
@@ -15,8 +15,8 @@ describe('RegisterComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), RegisterComponent],
-      providers: [provideHttpClient(withXhr()), FormBuilder],
+      imports: [RegisterComponent],
+      providers: [provideTranslateService(), provideHttpClient(withXhr()), FormBuilder],
     })
       .overrideTemplate(RegisterComponent, '')
       .compileComponents();
@@ -42,7 +42,7 @@ describe('RegisterComponent', () => {
     [RegisterService, TranslateService],
     fakeAsync((service: RegisterService, mockTranslateService: TranslateService) => {
       jest.spyOn(service, 'save').mockReturnValue(of({}));
-      mockTranslateService.currentLang = 'en';
+      jest.spyOn(mockTranslateService, 'getCurrentLang').mockReturnValue('en');
       comp.registerForm.patchValue({
         password: 'password',
         confirmPassword: 'password',

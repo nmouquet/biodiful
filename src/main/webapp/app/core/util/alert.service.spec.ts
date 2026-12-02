@@ -1,5 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { MissingTranslationHandler, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateService, provideMissingTranslationHandler, provideTranslateService } from '@ngx-translate/core';
 import { missingTranslationHandler } from '../../config/translation.config';
 
 import { Alert, AlertService } from './alert.service';
@@ -10,17 +10,14 @@ describe('Alert service test', () => {
 
     beforeEach(() => {
       TestBed.configureTestingModule({
-        imports: [
-          TranslateModule.forRoot({
-            missingTranslationHandler: {
-              provide: MissingTranslationHandler,
-              useFactory: missingTranslationHandler,
-            },
+        providers: [
+          provideTranslateService({
+            missingTranslationHandler: provideMissingTranslationHandler(missingTranslationHandler),
           }),
         ],
       });
       const translateService = TestBed.inject(TranslateService);
-      translateService.setDefaultLang('en');
+      translateService.setFallbackLang('en');
       jest.useFakeTimers();
       extAlerts = [];
     });

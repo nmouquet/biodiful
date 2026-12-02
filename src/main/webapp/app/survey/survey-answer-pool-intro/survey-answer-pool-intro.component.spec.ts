@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 
@@ -12,8 +12,8 @@ describe('SurveyAnswerPoolIntroComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SurveyAnswerPoolIntroComponent, TranslateModule.forRoot(), FontAwesomeModule],
-      providers: [provideHttpClient(withXhr())],
+      imports: [SurveyAnswerPoolIntroComponent, FontAwesomeModule],
+      providers: [provideTranslateService(), provideHttpClient(withXhr())],
     }).compileComponents();
 
     // Add FontAwesome icons to library

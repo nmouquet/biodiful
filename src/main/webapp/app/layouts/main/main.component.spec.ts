@@ -5,8 +5,8 @@ import { Router, TitleStrategy } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 
 import { Component, NgZone, DOCUMENT, ChangeDetectionStrategy } from '@angular/core';
-import { of } from 'rxjs';
-import { InterpolatableTranslationObject, LangChangeEvent, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Subject, of } from 'rxjs';
+import { InterpolatableTranslationObject, LangChangeEvent, provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { AccountService } from 'app/core/auth/account.service';
 
@@ -23,13 +23,14 @@ describe('MainComponent', () => {
   const routerState: any = { snapshot: { root: { data: {} } } };
   let router: Router;
   let document: Document;
+  let langChange$: Subject<LangChangeEvent>;
 
   const navigateByUrlFn = (url: string) => () => router.navigateByUrl(url);
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), MainComponent],
-      providers: [Title, AccountService, { provide: TitleStrategy, useClass: AppPageTitleStrategy }],
+      imports: [MainComponent],
+      providers: [provideTranslateService(), Title, AccountService, { provide: TitleStrategy, useClass: AppPageTitleStrategy }],
     })
       .overrideTemplate(MainComponent, '')
       .compileComponents();
@@ -40,6 +41,9 @@ describe('MainComponent', () => {
     comp = fixture.componentInstance;
     titleService = TestBed.inject(Title);
     translateService = TestBed.inject(TranslateService);
+    // onLangChange is a read-only Observable since ngx-translate 17: drive it from a Subject
+    langChange$ = new Subject<LangChangeEvent>();
+    jest.spyOn(translateService, 'onLangChange', 'get').mockReturnValue(langChange$);
     mockAccountService = TestBed.inject(AccountService);
     mockAccountService.identity = jest.fn(() => of(null));
     mockAccountService.getAuthenticationState = jest.fn(() => of(null));
@@ -57,7 +61,7 @@ describe('MainComponent', () => {
     beforeEach(() => {
       routerState.snapshot.root = { data: {} };
       jest.spyOn(translateService, 'get').mockImplementation((key: string | string[]) => of(`${key as string} translated`));
-      translateService.currentLang = 'en';
+      jest.spyOn(translateService, 'getCurrentLang').mockReturnValue('en');
       jest.spyOn(titleService, 'setTitle');
       comp.ngOnInit();
     });
@@ -124,7 +128,7 @@ describe('MainComponent', () => {
     describe('language change', () => {
       it('should set page title to default title if pageTitle is missing on routes', () => {
         // WHEN
-        translateService.onLangChange.emit(langChangeEvent);
+        langChange$.next(langChangeEvent);
 
         // THEN
         expect(document.title).toBe(`${defaultPageTitle} translated`);
@@ -146,7 +150,7 @@ describe('MainComponent', () => {
         document.title = 'other title';
 
         // WHEN
-        translateService.onLangChange.emit(langChangeEvent);
+        langChange$.next(langChangeEvent);
 
         // THEN
         expect(document.title).toBe(`${parentRoutePageTitle} translated`);
@@ -173,7 +177,7 @@ describe('MainComponent', () => {
         document.title = 'other title';
 
         // WHEN
-        translateService.onLangChange.emit(langChangeEvent);
+        langChange$.next(langChangeEvent);
 
         // THEN
         expect(document.title).toBe(`${childRoutePageTitle} translated`);
@@ -200,7 +204,7 @@ describe('MainComponent', () => {
         document.title = 'other title';
 
         // WHEN
-        translateService.onLangChange.emit(langChangeEvent);
+        langChange$.next(langChangeEvent);
 
         // THEN
         expect(document.title).toBe(`${parentRoutePageTitle} translated`);
@@ -214,13 +218,13 @@ describe('MainComponent', () => {
       comp.ngOnInit();
 
       // WHEN
-      translateService.onLangChange.emit({ lang: 'lang1', translations: {} });
+      langChange$.next({ lang: 'lang1', translations: {} });
 
       // THEN
       expect(document.querySelector('html')?.getAttribute('lang')).toEqual('lang1');
 
       // WHEN
-      translateService.onLangChange.emit({ lang: 'lang2', translations: {} });
+      langChange$.next({ lang: 'lang2', translations: {} });
 
       // THEN
       expect(document.querySelector('html')?.getAttribute('lang')).toEqual('lang2');

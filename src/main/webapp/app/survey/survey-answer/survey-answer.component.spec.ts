@@ -3,7 +3,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { SurveyAnswerComponent } from './survey-answer.component';
 import { ISurvey } from 'app/entities/survey/survey.model';
@@ -63,8 +63,9 @@ describe('SurveyAnswerComponent - Pool Introduction', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SurveyAnswerComponent, TranslateModule.forRoot()],
+      imports: [SurveyAnswerComponent],
       providers: [
+        provideTranslateService(),
         provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         {

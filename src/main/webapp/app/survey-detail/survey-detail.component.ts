@@ -35,7 +35,7 @@ export default class SurveyDetailComponent implements OnInit {
   }
 
   currentLang(): 'fr' | 'en' | 'es' {
-    const lang = this.translateService.currentLang;
+    const lang = this.translateService.getCurrentLang();
     return lang === 'fr' || lang === 'es' ? lang : 'en';
   }
 
