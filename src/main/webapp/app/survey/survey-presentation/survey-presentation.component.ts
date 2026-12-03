@@ -89,12 +89,12 @@ export class SurveyPresentationComponent implements OnInit {
     // Detect whether we're in an iframe (i.e. if we follow the link at the end of the google form)
     if (window.frameElement) {
       // Reload parent with curent path
-      window.parent.location.href = '#/' + this.router.url;
+      window.parent.location.href = this.router.url;
     }
   }
 
   initSurveyAbsoluteUrl(): void {
-    this.surveyAbsoluteUrl = 'https://www.biodiful.org/#';
+    this.surveyAbsoluteUrl = 'https://www.biodiful.org';
     // eslint-disable-next-line no-console
     console.log(this.activatedRoute.snapshot.url);
     if (this.survey.friendlyURL) {

@@ -37,6 +37,12 @@ class SpaWebFilterIT {
     }
 
     @Test
+    void forwardClientRouteStartingLikeAServerPath() throws Exception {
+        mockMvc.perform(get("/apiculture")).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
+        mockMvc.perform(get("/management-survey")).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
+    }
+
+    @Test
     void testFilterDoesNotForwardToIndexForDotFile() throws Exception {
         mockMvc.perform(get("/file.js")).andExpect(status().isNotFound());
     }

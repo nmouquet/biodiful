@@ -32,8 +32,6 @@ public class SecurityConfiguration {
 
     private final JHipsterProperties jHipsterProperties;
 
-    //private final AngularRouteFilter angularRouteFilter;
-
     public SecurityConfiguration(Environment env, JHipsterProperties jHipsterProperties) {
         this.env = env;
         this.jHipsterProperties = jHipsterProperties;
@@ -48,7 +46,6 @@ public class SecurityConfiguration {
     public SecurityFilterChain filterChain(HttpSecurity http, PathPatternRequestMatcher.Builder mvc) throws Exception {
         http.cors(withDefaults())
             .csrf(csrf -> csrf.disable())
-            //.addFilterBefore(angularRouteFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)
             .headers(headers ->
                 headers
