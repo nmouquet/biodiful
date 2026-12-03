@@ -125,7 +125,7 @@
     "jest": "30.5.2",
     "jest-date-mock": "1.0.10",
     "jest-environment-jsdom": "30.5.2",
-    "jest-junit": "16.0.0",
+    "jest-junit": "17.0.0",
     "jest-preset-angular": "17.0.3",
     "jest-sonar": "0.2.16",
     "lint-staged": "15.5.2",
@@ -138,7 +138,7 @@
     "ts-jest": "29.4.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
-    "wait-on": "8.0.5",
+    "wait-on": "9.5.1",
     "webpack-bundle-analyzer": "5.4.3",
     "webpack-merge": "6.0.1",
     "webpack-notifier": "1.17.0"
