@@ -1,7 +1,7 @@
 jest.mock('app/core/auth/account.service');
 
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -29,7 +29,7 @@ describe('SettingsComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [SettingsComponent],
-      providers: [provideTranslateService(), provideHttpClient(withXhr()), FormBuilder, AccountService],
+      providers: [provideTranslateService(), provideHttpClient(), FormBuilder, AccountService],
     })
       .overrideTemplate(SettingsComponent, '')
       .compileComponents();

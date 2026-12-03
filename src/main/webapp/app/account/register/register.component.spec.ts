@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, inject, tick, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
@@ -16,7 +16,7 @@ describe('RegisterComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [RegisterComponent],
-      providers: [provideTranslateService(), provideHttpClient(withXhr()), FormBuilder],
+      providers: [provideTranslateService(), provideHttpClient(), FormBuilder],
     })
       .overrideTemplate(RegisterComponent, '')
       .compileComponents();

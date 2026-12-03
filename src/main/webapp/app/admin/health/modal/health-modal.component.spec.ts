@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 import HealthModalComponent from './health-modal.component';
@@ -12,7 +12,7 @@ describe('HealthModalComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HealthModalComponent],
-      providers: [provideHttpClient(withXhr()), NgbActiveModal],
+      providers: [provideHttpClient(), NgbActiveModal],
     })
       .overrideTemplate(HealthModalComponent, '')
       .compileComponents();

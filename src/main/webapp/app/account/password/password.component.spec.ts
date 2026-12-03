@@ -1,7 +1,7 @@
 jest.mock('app/core/auth/account.service');
 
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { HttpResponse, provideHttpClient, withXhr } from '@angular/common/http';
+import { HttpResponse, provideHttpClient } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 
@@ -18,7 +18,7 @@ describe('PasswordComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [PasswordComponent],
-      providers: [FormBuilder, AccountService, provideHttpClient(withXhr())],
+      providers: [FormBuilder, AccountService, provideHttpClient()],
     })
       .overrideTemplate(PasswordComponent, '')
       .compileComponents();

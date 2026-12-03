@@ -1,7 +1,7 @@
 jest.mock('app/core/auth/account.service');
 
 import { Component, ElementRef, WritableSignal, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 
@@ -26,7 +26,7 @@ describe('HasAnyAuthorityDirective tests', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TestHasAnyAuthorityDirectiveComponent],
-      providers: [provideTranslateService(), provideHttpClient(withXhr()), AccountService],
+      providers: [provideTranslateService(), provideHttpClient(), AccountService],
     });
   }));
 

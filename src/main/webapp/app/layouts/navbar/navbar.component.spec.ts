@@ -2,7 +2,7 @@ jest.mock('app/login/login.service');
 
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
 import { provideTranslateService } from '@ngx-translate/core';
 
@@ -33,7 +33,7 @@ describe('Navbar Component', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [NavbarComponent],
-      providers: [provideTranslateService(), provideHttpClient(withXhr()), provideHttpClientTesting(), LoginService],
+      providers: [provideTranslateService(), provideHttpClient(), provideHttpClientTesting(), LoginService],
     })
       .overrideTemplate(NavbarComponent, '')
       .compileComponents();

@@ -2,7 +2,7 @@ jest.mock('app/core/auth/state-storage.service');
 
 import { Router } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { InterpolatableTranslationObject, provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -40,7 +40,7 @@ describe('Account Service', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [provideTranslateService(), provideHttpClient(withXhr()), provideHttpClientTesting(), StateStorageService],
+      providers: [provideTranslateService(), provideHttpClient(), provideHttpClientTesting(), StateStorageService],
     });
 
     service = TestBed.inject(AccountService);

@@ -1,6 +1,6 @@
 import { ElementRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed, inject } from '@angular/core/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 
@@ -14,7 +14,7 @@ describe('PasswordResetInitComponent', () => {
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
       imports: [PasswordResetInitComponent],
-      providers: [provideHttpClient(withXhr()), FormBuilder],
+      providers: [provideHttpClient(), FormBuilder],
     })
       .overrideTemplate(PasswordResetInitComponent, '')
       .createComponent(PasswordResetInitComponent);

@@ -1,7 +1,7 @@
 jest.mock('@ng-bootstrap/ng-bootstrap');
 
 import { ComponentFixture, TestBed, fakeAsync, inject, tick, waitForAsync } from '@angular/core/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { of } from 'rxjs';
 
@@ -18,7 +18,7 @@ describe('User Management Delete Component', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [UserManagementDeleteDialogComponent],
-      providers: [provideHttpClient(withXhr()), NgbActiveModal],
+      providers: [provideHttpClient(), NgbActiveModal],
     })
       .overrideTemplate(UserManagementDeleteDialogComponent, '')
       .compileComponents();

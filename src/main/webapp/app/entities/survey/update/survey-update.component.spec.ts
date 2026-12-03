@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpResponse, provideHttpClient, withXhr } from '@angular/common/http';
+import { HttpResponse, provideHttpClient } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, from, of } from 'rxjs';
@@ -21,7 +21,7 @@ describe('Survey Management Update Component', () => {
     TestBed.configureTestingModule({
       imports: [SurveyUpdateComponent],
       providers: [
-        provideHttpClient(withXhr()),
+        provideHttpClient(),
         FormBuilder,
         {
           provide: ActivatedRoute,
