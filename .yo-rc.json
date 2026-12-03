@@ -19,7 +19,7 @@
     "gradleEnterpriseHost": null,
     "herokuAppName": "biodiful-app",
     "herokuDeployType": "git",
-    "herokuJavaVersion": "17",
+    "herokuJavaVersion": "21",
     "jhipsterVersion": "8.11.0",
     "jwtSecretKey": "NDlkMTRiY2ZiYjcyYjk4Yjg2NzY3YTFmNzljZGM5ZGZlYjc0M2Q0ZDhjZmI5NTQ1MmU0MTliMTc1ZmIxNjRlYTQzYWMwMjIzZTUwNGZhNTBlYjYyNDdmNDNkMzQwMzc4ZDQ2MzI0MjVhYTA3YWI0MWFhMTAxMzcwOGZkNWE2NzM=",
     "languages": ["en", "fr", "es"],

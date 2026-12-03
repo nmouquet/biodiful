@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 import SharedModule from 'app/shared/shared.module';
@@ -8,6 +8,7 @@ import { ISurvey } from '../survey.model';
 @Component({
   selector: 'jhi-survey-detail',
   templateUrl: './survey-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedModule, RouterModule],
 })
 export class SurveyDetailComponent {

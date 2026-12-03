@@ -1,10 +1,10 @@
-import { Component, OnInit, ViewEncapsulation, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ISurvey } from 'app/entities/survey/survey.model';
 import { Subject, catchError, tap } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { SurveyService } from 'app/entities/survey/service/survey.service';
-import { CommonModule } from '@angular/common';
+
 import SharedModule from 'app/shared/shared.module';
 import { Account } from 'app/core/auth/account.model';
 import { AccountService } from 'app/core/auth/account.service';
@@ -16,7 +16,8 @@ import { Meta } from '@angular/platform-browser';
   templateUrl: './survey-presentation.component.html',
   styleUrl: 'survey-presentation.scss',
   standalone: true,
-  imports: [CommonModule, RouterModule, SharedModule],
+  imports: [RouterModule, SharedModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None,
 })
 export class SurveyPresentationComponent implements OnInit {
@@ -81,19 +82,19 @@ export class SurveyPresentationComponent implements OnInit {
   // }
 
   htmlToPlaintext(text: string): string {
-    return text ? String(text).replace(/<[^>]+>/gm, ' ') : '';
+    return text ? text.replace(/<[^>]+>/gm, ' ') : '';
   }
 
   reloadParentIframe(): void {
     // Detect whether we're in an iframe (i.e. if we follow the link at the end of the google form)
     if (window.frameElement) {
       // Reload parent with curent path
-      window.parent.location.href = '#/' + this.router.url;
+      window.parent.location.href = this.router.url;
     }
   }
 
   initSurveyAbsoluteUrl(): void {
-    this.surveyAbsoluteUrl = 'https://www.biodiful.org/#';
+    this.surveyAbsoluteUrl = 'https://www.biodiful.org';
     // eslint-disable-next-line no-console
     console.log(this.activatedRoute.snapshot.url);
     if (this.survey.friendlyURL) {

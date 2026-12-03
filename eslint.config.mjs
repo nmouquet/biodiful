@@ -2,13 +2,14 @@
 
 import globals from 'globals';
 import prettier from 'eslint-plugin-prettier/recommended';
+import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import eslint from '@eslint/js';
 // For a detailed explanation, visit: https://github.com/angular-eslint/angular-eslint/blob/main/docs/CONFIGURING_FLAT_CONFIG.md
 import angular from 'angular-eslint';
 // jhipster-needle-eslint-add-import - JHipster will add additional import here
 
-export default tseslint.config(
+export default defineConfig(
   {
     languageOptions: {
       globals: {
@@ -38,6 +39,9 @@ export default tseslint.config(
     },
     processor: angular.processInlineTemplates,
     rules: {
+      // Angular 22 made OnPush the default; the v22 migration marked existing components as Eager to keep their behavior.
+      // Moving them to OnPush is a separate refactoring.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       '@angular-eslint/component-selector': [
         'error',
         {
@@ -56,6 +60,8 @@ export default tseslint.config(
       ],
       '@angular-eslint/relative-url-prefix': 'error',
       '@typescript-eslint/consistent-type-definitions': 'off',
+      // JHipster models are plain classes that are routinely created from object literals (e.g. `const account: Account = { ... }`)
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
       '@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
       '@typescript-eslint/explicit-module-boundary-types': 'off',
       '@typescript-eslint/member-ordering': [

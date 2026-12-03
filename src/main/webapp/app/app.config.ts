@@ -8,7 +8,6 @@ import {
   provideRouter,
   withComponentInputBinding,
   withDebugTracing,
-  withHashLocation,
   withNavigationErrorHandler,
 } from '@angular/router';
 import { ServiceWorkerModule } from '@angular/service-worker';
@@ -27,7 +26,6 @@ import { AppPageTitleStrategy } from './app-page-title-strategy';
 
 const routerFeatures: RouterFeatures[] = [
   withComponentInputBinding(),
-  withHashLocation(),
   withNavigationErrorHandler((e: NavigationError) => {
     const router = inject(Router);
     if (e.error.status === 403) {

@@ -60,9 +60,7 @@ describe('Survey Management Component', () => {
         of(
           new HttpResponse({
             body: [{ id: 18911 }],
-            headers: new HttpHeaders({
-              link: '<http://localhost/api/foo?page=1&size=20>; rel="next"',
-            }),
+            headers: new HttpHeaders().set('link', '<http://localhost/api/foo?page=1&size=20>; rel="next"'),
           }),
         ),
       )
@@ -70,9 +68,10 @@ describe('Survey Management Component', () => {
         of(
           new HttpResponse({
             body: [{ id: 18583 }],
-            headers: new HttpHeaders({
-              link: '<http://localhost/api/foo?page=0&size=20>; rel="prev",<http://localhost/api/foo?page=2&size=20>; rel="next"',
-            }),
+            headers: new HttpHeaders().set(
+              'link',
+              '<http://localhost/api/foo?page=0&size=20>; rel="prev",<http://localhost/api/foo?page=2&size=20>; rel="next"',
+            ),
           }),
         ),
       );

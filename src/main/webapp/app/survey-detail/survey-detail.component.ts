@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { TranslateDirective } from 'app/shared/language';
@@ -12,7 +12,8 @@ import { PUBLICATIONS, Publication } from '../about/about/publications.data';
   templateUrl: './survey-detail.component.html',
   styleUrl: './survey-detail.scss',
   standalone: true,
-  imports: [CommonModule, TranslateDirective, RouterModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [TranslateDirective, RouterModule],
 })
 export default class SurveyDetailComponent implements OnInit {
   survey: Survey | undefined;
@@ -34,7 +35,7 @@ export default class SurveyDetailComponent implements OnInit {
   }
 
   currentLang(): 'fr' | 'en' | 'es' {
-    const lang = this.translateService.currentLang;
+    const lang = this.translateService.getCurrentLang();
     return lang === 'fr' || lang === 'es' ? lang : 'en';
   }
 

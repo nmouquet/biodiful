@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2, RendererFactory2, Type, inject } from '@angular/core';
+import { Component, OnInit, Renderer2, RendererFactory2, Type, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
 import dayjs from 'dayjs/esm';
@@ -16,6 +16,7 @@ import { SurveyComponent } from 'app/entities/survey/list/survey.component';
   selector: 'jhi-main',
   templateUrl: './main.component.html',
   providers: [AppPageTitleStrategy],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterOutlet, PageRibbonComponent],
 })
 export default class MainComponent implements OnInit {

@@ -47,7 +47,7 @@
           <dd>
             @if (answer()!.survey) {
               <div>
-                <a [routerLink]="['/survey', answer()!.survey?.id, 'view']">{{ answerRef.survey?.id }}</a>
+                <a [routerLink]="['/survey', $safeNavigationMigration(answer()!.survey?.id), 'view']">{{ answerRef.survey?.id }}</a>
               </div>
             }
           </dd>

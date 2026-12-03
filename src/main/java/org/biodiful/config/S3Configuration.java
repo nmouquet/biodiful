@@ -52,13 +52,11 @@ public class S3Configuration {
         // If a custom endpoint is specified, configure it (for non-AWS S3-compatible services)
         if (s3Config.getEndpoint() != null && !s3Config.getEndpoint().isEmpty()) {
             LOG.info("Using custom S3 endpoint: {}", s3Config.getEndpoint());
-            clientBuilder
-                .endpointOverride(URI.create(s3Config.getEndpoint()))
-                .serviceConfiguration(
-                    software.amazon.awssdk.services.s3.S3Configuration.builder()
-                        .pathStyleAccessEnabled(true) // Required for most S3-compatible services
-                        .build()
-                );
+            clientBuilder.endpointOverride(URI.create(s3Config.getEndpoint())).serviceConfiguration(
+                software.amazon.awssdk.services.s3.S3Configuration.builder()
+                    .pathStyleAccessEnabled(true) // Required for most S3-compatible services
+                    .build()
+            );
         }
 
         return clientBuilder.build();

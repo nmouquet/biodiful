@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Challenger, MediaType } from 'app/shared/model/challenger.model';
 import { catchError, tap } from 'rxjs';
@@ -25,6 +25,7 @@ const AUDIO_EXTENSIONS = ['.mp3', '.wav', '.ogg', '.m4a'];
   templateUrl: './survey-answer.component.html',
   styles: [],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedModule, SurveyAnswerMatchComponent, SurveyAnswerPoolIntroComponent],
 })
 export class SurveyAnswerComponent implements OnInit {

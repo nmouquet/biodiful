@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -12,6 +12,7 @@ const initialAccount: Account = {} as Account;
 @Component({
   selector: 'jhi-settings',
   imports: [SharedModule, FormsModule, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './settings.component.html',
 })
 export default class SettingsComponent implements OnInit {
@@ -59,7 +60,7 @@ export default class SettingsComponent implements OnInit {
 
       this.accountService.authenticate(account);
 
-      if (account.langKey !== this.translateService.currentLang) {
+      if (account.langKey !== this.translateService.getCurrentLang()) {
         this.translateService.use(account.langKey);
       }
     });

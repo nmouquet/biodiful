@@ -5,8 +5,7 @@ const {
 } = require('./tsconfig.json');
 
 module.exports = {
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|dayjs/esm)'],
-  resolver: 'jest-preset-angular/build/resolvers/ng-jest-resolver.js',
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|dayjs/esm|uuid/)'],
   globals: {
     __VERSION__: 'test',
   },

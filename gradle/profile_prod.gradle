@@ -1,6 +1,6 @@
 dependencies {
     implementation "com.mysql:mysql-connector-j"
-    testImplementation "org.testcontainers:mysql"
+    testImplementation "org.testcontainers:testcontainers-mysql"
     // jhipster-needle-gradle-dependency - JHipster will add additional dependencies here
 }
 
@@ -44,10 +44,12 @@ task integrationTest(type: Test) {
     useJUnitPlatform()
     description = "Execute integration tests."
     group = "verification"
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
     include "**/*IT*", "**/*IntTest*"
     testLogging {
         events 'FAILED', 'SKIPPED'
-        exceptionFormat "full"
+        exceptionFormat = "full"
     }
     systemProperty('spring.profiles.active', 'test,testprod')
     systemProperty('java.security.egd', 'file:/dev/./urandom')

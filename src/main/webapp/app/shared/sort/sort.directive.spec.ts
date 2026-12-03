@@ -1,4 +1,4 @@
-import { Component, DebugElement, Type } from '@angular/core';
+import { Component, DebugElement, Type, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -7,6 +7,7 @@ import { SortState, sortStateSignal } from './sort-state';
 
 @Component({
   imports: [SortDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <table>
       <thead>

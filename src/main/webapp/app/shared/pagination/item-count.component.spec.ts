@@ -1,6 +1,6 @@
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import TranslateDirective from 'app/shared/language/translate.directive';
 
@@ -14,7 +14,8 @@ describe('ItemCountComponent test', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ItemCountComponent, TranslateModule.forRoot(), TranslateDirective],
+      imports: [ItemCountComponent, TranslateDirective],
+      providers: [provideTranslateService()],
     }).compileComponents();
   }));
 

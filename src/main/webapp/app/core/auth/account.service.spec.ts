@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { InterpolatableTranslationObject, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { InterpolatableTranslationObject, provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { Account } from 'app/core/auth/account.model';
@@ -39,8 +39,8 @@ describe('Account Service', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
-      providers: [provideHttpClient(), provideHttpClientTesting(), StateStorageService],
+      imports: [],
+      providers: [provideTranslateService(), provideHttpClient(), provideHttpClientTesting(), StateStorageService],
     });
 
     service = TestBed.inject(AccountService);

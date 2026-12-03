@@ -8,7 +8,7 @@ import org.biodiful.IntegrationTest;
 import org.biodiful.security.AuthoritiesConstants;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -34,6 +34,12 @@ class SpaWebFilterIT {
     @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
     void testFilterDoesNotForwardToIndexForV3ApiDocs() throws Exception {
         mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andExpect(forwardedUrl(null));
+    }
+
+    @Test
+    void forwardClientRouteStartingLikeAServerPath() throws Exception {
+        mockMvc.perform(get("/apiculture")).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
+        mockMvc.perform(get("/management-survey")).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
     }
 
     @Test

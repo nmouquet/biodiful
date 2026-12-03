@@ -1,4 +1,4 @@
-import { Component, DebugElement, Type, inject } from '@angular/core';
+import { Component, DebugElement, Type, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FaIconComponent, FaIconLibrary } from '@fortawesome/angular-fontawesome';
@@ -10,6 +10,7 @@ import { sortStateSignal } from './sort-state';
 
 @Component({
   imports: [SortDirective, SortByDirective, FaIconComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <table>
       <thead>
@@ -59,7 +60,7 @@ describe('Directive: SortByDirective', () => {
 
     // THEN
     expect(sortByDirective.jhiSortBy()).toEqual('name');
-    expect(sortByDirective.iconComponent()?.icon).toEqual(faSort.iconName);
+    expect(sortByDirective.iconComponent()?.icon()).toEqual(faSort);
   });
 
   it('should have an asc state for predicate column and true asc value', () => {
@@ -72,7 +73,7 @@ describe('Directive: SortByDirective', () => {
 
     // THEN
     expect(sortByDirective.jhiSortBy()).toEqual('name');
-    expect(sortByDirective.iconComponent()?.icon).toEqual(faSortUp.iconName);
+    expect(sortByDirective.iconComponent()?.icon()).toEqual(faSortUp);
   });
 
   it('should have a desc state for predicate column and desc value', () => {
@@ -85,7 +86,7 @@ describe('Directive: SortByDirective', () => {
 
     // THEN
     expect(sortByDirective.jhiSortBy()).toEqual('name');
-    expect(sortByDirective.iconComponent()?.icon).toEqual(faSortDown.iconName);
+    expect(sortByDirective.iconComponent()?.icon()).toEqual(faSortDown);
   });
 
   it('should have a neutral state for non-predicate column', () => {
@@ -98,7 +99,7 @@ describe('Directive: SortByDirective', () => {
 
     // THEN
     expect(sortByDirective.jhiSortBy()).toEqual('name');
-    expect(sortByDirective.iconComponent()?.icon).toEqual(faSort.iconName);
+    expect(sortByDirective.iconComponent()?.icon()).toEqual(faSort);
   });
 
   it('multiple clicks at same component, should call SortDirective sort', () => {

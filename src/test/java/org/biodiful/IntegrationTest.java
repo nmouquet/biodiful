@@ -17,5 +17,4 @@ import org.springframework.boot.test.context.SpringBootTest;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(classes = { BiodifulApp.class, JacksonConfiguration.class, AsyncSyncConfiguration.class, S3TestConfiguration.class })
 @EmbeddedSQL
-public @interface IntegrationTest {
-}
+public @interface IntegrationTest {}

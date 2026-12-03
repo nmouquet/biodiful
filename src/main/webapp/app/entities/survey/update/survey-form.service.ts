@@ -128,13 +128,11 @@ export class SurveyFormService {
       challengerPoolsArray.push(this.createChallengerPoolFormGroup(pool));
     });
 
-    form.reset(
-      {
-        ...surveyRawValue,
-        id: { value: surveyRawValue.id, disabled: true },
-        challengerPools: challengerPoolsArray.value,
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */,
-    );
+    form.reset({
+      ...surveyRawValue,
+      id: { value: surveyRawValue.id, disabled: true },
+      challengerPools: challengerPoolsArray.value,
+    });
   }
 
   private getFormDefaults(): SurveyFormDefaults {

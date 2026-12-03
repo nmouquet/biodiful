@@ -1,4 +1,4 @@
-import { Component, NgZone, OnInit, inject, signal } from '@angular/core';
+import { Component, NgZone, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
 import { ActivatedRoute, Data, ParamMap, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription, combineLatest, filter, tap } from 'rxjs';
@@ -19,6 +19,7 @@ import { AnswerDeleteDialogComponent } from '../delete/answer-delete-dialog.comp
 @Component({
   selector: 'jhi-answer',
   templateUrl: './answer.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterModule, FormsModule, SharedModule, SortDirective, SortByDirective, FormatMediumDatetimePipe, ItemCountComponent],
 })
 export class AnswerComponent implements OnInit {

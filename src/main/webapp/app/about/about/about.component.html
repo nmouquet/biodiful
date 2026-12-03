@@ -35,11 +35,13 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let survey of surveys" [routerLink]="['/survey-detail', survey.slug]" style="cursor: pointer">
-          <td>{{ survey.year }}</td>
-          <td>{{ survey.name[currentLang()] }}</td>
-          <td>{{ survey.description[currentLang()] }}</td>
-        </tr>
+        @for (survey of surveys; track survey.slug) {
+          <tr [routerLink]="['/survey-detail', survey.slug]" style="cursor: pointer">
+            <td>{{ survey.year }}</td>
+            <td>{{ survey.name[currentLang()] }}</td>
+            <td>{{ survey.description[currentLang()] }}</td>
+          </tr>
+        }
       </tbody>
     </table>
   </div>
@@ -49,11 +51,16 @@
   <div>
     <h3 jhiTranslate="about.publications">Liste de publications récentes</h3>
     <ul>
-      <li class="mb-3" *ngFor="let pub of publications">
-        <a *ngIf="pub.url; else noUrl" [href]="pub.url" target="_blank">{{ pub.title }}</a>
-        <ng-template #noUrl>{{ pub.title }}</ng-template>
-        {{ pub.authors }}
-      </li>
+      @for (pub of publications; track pub) {
+        <li class="mb-3">
+          @if (pub.url) {
+            <a [href]="pub.url" target="_blank">{{ pub.title }}</a>
+          } @else {
+            {{ pub.title }}
+          }
+          {{ pub.authors }}
+        </li>
+      }
     </ul>
   </div>
 
@@ -62,14 +69,19 @@
   <div class="py-3">
     <h3 jhiTranslate="about.partners">Partners</h3>
     <div class="row">
-      <div class="col-md-6 mb-2" *ngFor="let partner of partners">
-        <a *ngIf="partner.url; else noLink" [href]="partner.url" target="_blank" rel="noopener noreferrer">
-          {{ partner.name }}
-        </a>
-        <ng-template #noLink>{{ partner.name }}</ng-template>
-        <br />
-        <small class="text-muted">{{ partner.location }}</small>
-      </div>
+      @for (partner of partners; track partner) {
+        <div class="col-md-6 mb-2">
+          @if (partner.url) {
+            <a [href]="partner.url" target="_blank" rel="noopener noreferrer">
+              {{ partner.name }}
+            </a>
+          } @else {
+            {{ partner.name }}
+          }
+          <br />
+          <small class="text-muted">{{ partner.location }}</small>
+        </div>
+      }
     </div>
   </div>
 

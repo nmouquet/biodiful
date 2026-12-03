@@ -17,6 +17,8 @@ public interface ChallengerPoolMapper extends EntityMapper<ChallengerPoolDTO, Ch
     @Mapping(target = "survey", ignore = true)
     ChallengerPool toEntity(ChallengerPoolDTO challengerPoolDTO);
 
+    @Named("partialUpdate")
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "survey", ignore = true)
     void partialUpdate(@MappingTarget ChallengerPool entity, ChallengerPoolDTO dto);
 }

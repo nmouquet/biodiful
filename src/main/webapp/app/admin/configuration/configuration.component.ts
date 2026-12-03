@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import SharedModule from 'app/shared/shared.module';
@@ -9,6 +9,7 @@ import { Bean, PropertySource } from './configuration.model';
 @Component({
   selector: 'jhi-configuration',
   templateUrl: './configuration.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedModule, FormsModule, SortDirective, SortByDirective],
 })
 export default class ConfigurationComponent implements OnInit {

@@ -16,10 +16,10 @@ export default class ActiveMenuDirective implements OnInit {
       this.updateActiveFlag(event.lang);
     });
 
-    this.updateActiveFlag(this.translateService.currentLang);
+    this.updateActiveFlag(this.translateService.getCurrentLang());
   }
 
-  updateActiveFlag(selectedLanguage: string): void {
+  updateActiveFlag(selectedLanguage: string | null): void {
     if (this.jhiActiveMenu() === selectedLanguage) {
       this.renderer.addClass(this.el.nativeElement, 'active');
     } else {

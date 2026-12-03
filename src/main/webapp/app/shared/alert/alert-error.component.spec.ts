@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { EventManager } from 'app/core/util/event-manager.service';
 import { Alert, AlertService } from 'app/core/util/alert.service';
@@ -15,8 +15,8 @@ describe('Alert Error Component', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), AlertErrorComponent],
-      providers: [EventManager, AlertService],
+      imports: [AlertErrorComponent],
+      providers: [provideTranslateService(), EventManager, AlertService],
     })
       .overrideTemplate(AlertErrorComponent, '')
       .compileComponents();

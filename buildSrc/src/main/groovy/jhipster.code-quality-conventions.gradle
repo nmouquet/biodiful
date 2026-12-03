@@ -55,6 +55,16 @@ nohttp {
     source.include "build.gradle", "README.md"
 }
 
+// The nohttp CLI task scans the whole project directory: skip dependencies, tooling and build outputs
+// (passing -D replaces the default exclusion, so .git has to be listed again).
+// URLs that must stay http (XML namespaces, local Docker hosts...) are listed in etc/nohttp/allowlist.lines
+tasks.named("nohttp") {
+    args = [
+        "-D", "^\\.git\$", "-D", "^node_modules\$", "-D", "^\\.gradle\$", "-D", "^build\$",
+        "-w", rootProject.file("etc/nohttp/allowlist.lines").path
+    ]
+}
+
 // workaround for https://github.com/checkstyle/checkstyle/issues/14123
 configurations.checkstyle {
     resolutionStrategy.capabilitiesResolution.withCapability("com.google.collections:google-collections") {

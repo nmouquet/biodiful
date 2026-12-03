@@ -85,17 +85,15 @@ export class AnswerFormService {
   }
 
   getAnswer(form: AnswerFormGroup): IAnswer | NewAnswer {
-    return this.convertAnswerRawValueToAnswer(form.getRawValue() as AnswerFormRawValue | NewAnswerFormRawValue);
+    return this.convertAnswerRawValueToAnswer(form.getRawValue());
   }
 
   resetForm(form: AnswerFormGroup, answer: AnswerFormGroupInput): void {
     const answerRawValue = this.convertAnswerToAnswerRawValue({ ...this.getFormDefaults(), ...answer });
-    form.reset(
-      {
-        ...answerRawValue,
-        id: { value: answerRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */,
-    );
+    form.reset({
+      ...answerRawValue,
+      id: { value: answerRawValue.id, disabled: true },
+    });
   }
 
   private getFormDefaults(): AnswerFormDefaults {
