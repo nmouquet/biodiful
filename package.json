@@ -119,7 +119,7 @@
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-prettier": "5.5.7",
     "folder-hash": "4.1.4",
-    "generator-jhipster": "8.11.0",
+    "generator-jhipster": "9.4.0",
     "globals": "17.15.0",
     "husky": "9.1.7",
     "jest": "30.5.2",
