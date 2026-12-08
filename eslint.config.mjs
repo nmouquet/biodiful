@@ -18,7 +18,7 @@ export default defineConfig(
     },
   },
   { ignores: ['src/main/docker/'] },
-  { ignores: ['build/resources/main/static/', 'build/'] },
+  { ignores: ['build/generated/webapp/', 'build/'] },
   eslint.configs.recommended,
   {
     files: ['**/*.{js,cjs,mjs}'],
