@@ -20,13 +20,22 @@ bootRun {
     args = ["--spring.profiles.active=${springProfiles}"]
 }
 
-task webapp(type: NpmTask) {
+def webapp = tasks.register("webapp", NpmTask) {
     dependsOn npmInstall
+
+    outputs.dir(layout.buildDirectory.dir("generated/webapp/"))
+        .withPropertyName("webapp-build-dir")
+    outputs.upToDateWhen { false }
+
     args = ["run", "webapp:prod"]
     environment = [APP_VERSION: project.version]
 }
 
 processResources {
+    from(webapp) {
+        into "static"
+    }
+
     inputs.property('version', version)
     inputs.property('springProfiles', springProfiles)
     filesMatching("**/application.yml") {
@@ -61,5 +70,4 @@ task integrationTest(type: Test) {
 integrationTest.dependsOn test
 
 
-processResources.dependsOn webapp
 bootJar.dependsOn processResources

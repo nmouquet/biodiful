@@ -55,7 +55,7 @@ class WebConfigurerTest {
         assertThat(container.getSettings().getMimeMappings().get("html")).isEqualTo("text/html");
         assertThat(container.getSettings().getMimeMappings().get("json")).isEqualTo("application/json");
         if (container.getSettings().getDocumentRoot() != null) {
-            assertThat(container.getSettings().getDocumentRoot()).isEqualTo(Path.of("build/resources/main/static/").toFile());
+            assertThat(container.getSettings().getDocumentRoot()).isEqualTo(Path.of("build/generated/webapp/").toFile());
         }
     }
 
