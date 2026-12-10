@@ -45,6 +45,9 @@ public class SurveyDTO implements Serializable {
     @NotNull
     private Boolean uniqueChallengers;
 
+    @NotNull
+    private Boolean external;
+
     public Long getId() {
         return id;
     }
@@ -141,6 +144,14 @@ public class SurveyDTO implements Serializable {
         this.uniqueChallengers = uniqueChallengers;
     }
 
+    public Boolean getExternal() {
+        return external;
+    }
+
+    public void setExternal(Boolean external) {
+        this.external = external;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -178,6 +189,7 @@ public class SurveyDTO implements Serializable {
             ", open='" + getOpen() + "'" +
             ", language='" + getLanguage() + "'" +
             ", uniqueChallengers='" + getUniqueChallengers() + "'" +
+            ", external='" + getExternal() + "'" +
             "}";
     }
 }

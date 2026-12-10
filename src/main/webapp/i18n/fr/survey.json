@@ -49,7 +49,9 @@
       "closedSurvey": "Cette campagne est actuellement fermée.",
       "share": "Aidez nous à faire circuler cette étude:",
       "language": "Language",
-      "uniqueChallengers": "Unique Challengers"
+      "uniqueChallengers": "Unique Challengers",
+      "external": "Externe",
+      "externalHelp": "Une campagne externe ne génère pas d'identifiant de juge : il doit être fourni dans l'URL de la campagne (?judgeId=...). Les campagnes externes ne sont accessibles que via leur URL et ne sont pas listées sur la page d'accueil tant qu'elles sont ouvertes."
     }
   }
 }

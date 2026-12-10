@@ -58,7 +58,8 @@ public class SurveyAsserts {
             .satisfies(a -> assertThat(a.getFormURL()).as("check formURL").isEqualTo(expected.getFormURL()))
             .satisfies(a -> assertThat(a.getOpen()).as("check open").isEqualTo(expected.getOpen()))
             .satisfies(a -> assertThat(a.getLanguage()).as("check language").isEqualTo(expected.getLanguage()))
-            .satisfies(a -> assertThat(a.getUniqueChallengers()).as("check uniqueChallengers").isEqualTo(expected.getUniqueChallengers()));
+            .satisfies(a -> assertThat(a.getUniqueChallengers()).as("check uniqueChallengers").isEqualTo(expected.getUniqueChallengers()))
+            .satisfies(a -> assertThat(a.getExternal()).as("check external").isEqualTo(expected.getExternal()));
     }
 
     /**

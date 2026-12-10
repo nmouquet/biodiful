@@ -69,6 +69,9 @@ class SurveyResourceIT {
     private static final Boolean DEFAULT_UNIQUE_CHALLENGERS = false;
     private static final Boolean UPDATED_UNIQUE_CHALLENGERS = true;
 
+    private static final Boolean DEFAULT_EXTERNAL = false;
+    private static final Boolean UPDATED_EXTERNAL = true;
+
     private static final String ENTITY_API_URL = "/api/surveys";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -114,7 +117,8 @@ class SurveyResourceIT {
             .formURL(DEFAULT_FORM_URL)
             .open(DEFAULT_OPEN)
             .language(DEFAULT_LANGUAGE)
-            .uniqueChallengers(DEFAULT_UNIQUE_CHALLENGERS);
+            .uniqueChallengers(DEFAULT_UNIQUE_CHALLENGERS)
+            .external(DEFAULT_EXTERNAL);
 
         ChallengerPool pool1 = new ChallengerPool()
             .poolOrder(1)
@@ -143,7 +147,8 @@ class SurveyResourceIT {
             .formURL(UPDATED_FORM_URL)
             .open(UPDATED_OPEN)
             .language(UPDATED_LANGUAGE)
-            .uniqueChallengers(UPDATED_UNIQUE_CHALLENGERS);
+            .uniqueChallengers(UPDATED_UNIQUE_CHALLENGERS)
+            .external(UPDATED_EXTERNAL);
 
         ChallengerPool pool1 = new ChallengerPool()
             .poolOrder(1)
@@ -314,6 +319,23 @@ class SurveyResourceIT {
 
     @Test
     @Transactional
+    void checkExternalIsRequired() throws Exception {
+        long databaseSizeBeforeTest = getRepositoryCount();
+        // set the field null
+        survey.setExternal(null);
+
+        // Create the Survey, which fails.
+        SurveyDTO surveyDTO = surveyMapper.toDto(survey);
+
+        restSurveyMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(surveyDTO)))
+            .andExpect(status().isBadRequest());
+
+        assertSameRepositoryCount(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
     void getAllSurveys() throws Exception {
         // Initialize the database
         insertedSurvey = surveyRepository.saveAndFlush(survey);
@@ -333,7 +355,8 @@ class SurveyResourceIT {
             .andExpect(jsonPath("$.[*].formURL").value(hasItem(DEFAULT_FORM_URL)))
             .andExpect(jsonPath("$.[*].open").value(hasItem(DEFAULT_OPEN)))
             .andExpect(jsonPath("$.[*].language").value(hasItem(DEFAULT_LANGUAGE.toString())))
-            .andExpect(jsonPath("$.[*].uniqueChallengers").value(hasItem(DEFAULT_UNIQUE_CHALLENGERS)));
+            .andExpect(jsonPath("$.[*].uniqueChallengers").value(hasItem(DEFAULT_UNIQUE_CHALLENGERS)))
+            .andExpect(jsonPath("$.[*].external").value(hasItem(DEFAULT_EXTERNAL)));
     }
 
     @Test
@@ -358,6 +381,7 @@ class SurveyResourceIT {
             .andExpect(jsonPath("$.open").value(DEFAULT_OPEN))
             .andExpect(jsonPath("$.language").value(DEFAULT_LANGUAGE.toString()))
             .andExpect(jsonPath("$.uniqueChallengers").value(DEFAULT_UNIQUE_CHALLENGERS))
+            .andExpect(jsonPath("$.external").value(DEFAULT_EXTERNAL))
             .andExpect(jsonPath("$.challengerPools.length()").value(1));
     }
 
@@ -415,7 +439,8 @@ class SurveyResourceIT {
             .formURL(UPDATED_FORM_URL)
             .open(UPDATED_OPEN)
             .language(UPDATED_LANGUAGE)
-            .uniqueChallengers(UPDATED_UNIQUE_CHALLENGERS);
+            .uniqueChallengers(UPDATED_UNIQUE_CHALLENGERS)
+            .external(UPDATED_EXTERNAL);
         SurveyDTO surveyDTO = surveyMapper.toDto(updatedSurvey);
 
         restSurveyMockMvc
@@ -509,7 +534,8 @@ class SurveyResourceIT {
             .contactsDescription(UPDATED_CONTACTS_DESCRIPTION)
             .photoURL(UPDATED_PHOTO_URL)
             .open(UPDATED_OPEN)
-            .language(UPDATED_LANGUAGE);
+            .language(UPDATED_LANGUAGE)
+            .external(UPDATED_EXTERNAL);
 
         restSurveyMockMvc
             .perform(
@@ -548,7 +574,8 @@ class SurveyResourceIT {
             .formURL(UPDATED_FORM_URL)
             .open(UPDATED_OPEN)
             .language(UPDATED_LANGUAGE)
-            .uniqueChallengers(UPDATED_UNIQUE_CHALLENGERS);
+            .uniqueChallengers(UPDATED_UNIQUE_CHALLENGERS)
+            .external(UPDATED_EXTERNAL);
 
         restSurveyMockMvc
             .perform(
@@ -701,7 +728,8 @@ class SurveyResourceIT {
             .formURL("https://example.com/form")
             .open(true)
             .language(Language.EN)
-            .uniqueChallengers(true);
+            .uniqueChallengers(true)
+            .external(false);
 
         ChallengerPool pool1 = new ChallengerPool()
             .poolOrder(1)

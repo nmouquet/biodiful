@@ -8,6 +8,7 @@ export const sampleWithRequiredData: ISurvey = {
   open: true,
   language: 'FR',
   uniqueChallengers: true,
+  external: false,
   challengerPools: [
     {
       id: 1,
@@ -29,6 +30,7 @@ export const sampleWithPartialData: ISurvey = {
   open: true,
   language: 'ES',
   uniqueChallengers: true,
+  external: true,
   challengerPools: [
     {
       id: 2,
@@ -61,6 +63,7 @@ export const sampleWithFullData: ISurvey = {
   open: true,
   language: 'FR',
   uniqueChallengers: false,
+  external: false,
   challengerPools: [
     {
       id: 4,
@@ -96,6 +99,7 @@ export const sampleWithNewData: NewSurvey = {
   open: true,
   language: 'ES',
   uniqueChallengers: false,
+  external: false,
   challengerPools: [
     {
       poolOrder: 1,

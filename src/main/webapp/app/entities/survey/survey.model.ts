@@ -14,6 +14,7 @@ export interface ISurvey {
   open?: boolean | null;
   language?: keyof typeof Language | null;
   uniqueChallengers?: boolean | null;
+  external?: boolean | null;
 }
 
 export type NewSurvey = Omit<ISurvey, 'id'> & { id: null };
