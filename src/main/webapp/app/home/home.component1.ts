@@ -65,7 +65,10 @@ export default class HomeComponent implements OnInit, OnDestroy {
     // TODO create service method to retrieve list of open surveys
     surveys.forEach(survey => {
       if (survey.open) {
-        this.openSurveys().push(survey);
+        // Open external surveys are only accessible through their URL (which provides the judge ID)
+        if (!survey.external) {
+          this.openSurveys().push(survey);
+        }
       } else {
         this.closedSurveys().push(survey);
       }

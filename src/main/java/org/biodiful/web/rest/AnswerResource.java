@@ -8,7 +8,9 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.biodiful.config.Constants;
 import org.biodiful.repository.AnswerRepository;
+import org.biodiful.repository.SurveyRepository;
 import org.biodiful.security.AuthoritiesConstants;
 import org.biodiful.service.AnswerService;
 import org.biodiful.service.dto.AnswerDTO;
@@ -45,9 +47,12 @@ public class AnswerResource {
 
     private final AnswerRepository answerRepository;
 
-    public AnswerResource(AnswerService answerService, AnswerRepository answerRepository) {
+    private final SurveyRepository surveyRepository;
+
+    public AnswerResource(AnswerService answerService, AnswerRepository answerRepository, SurveyRepository surveyRepository) {
         this.answerService = answerService;
         this.answerRepository = answerRepository;
+        this.surveyRepository = surveyRepository;
     }
 
     /**
@@ -64,6 +69,7 @@ public class AnswerResource {
         if (answerDTO.getId() != null) {
             throw new BadRequestAlertException("A new answer cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        checkJudgeIdOfExternalSurvey(answerDTO);
         answerDTO = answerService.save(answerDTO);
         return ResponseEntity.created(new URI("/api/answers/" + answerDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, answerDTO.getId().toString()))
@@ -119,6 +125,7 @@ public class AnswerResource {
             if (answer.getId() != null) {
                 throw new BadRequestAlertException("A new answer cannot already have an ID", ENTITY_NAME, "idexists");
             }
+            checkJudgeIdOfExternalSurvey(answer);
         }
         List<AnswerDTO> results = answerService.saveAll(answersDTO);
         return ResponseEntity.created(new URI("/api/answers/all" + results.get(0).getId()))
@@ -219,5 +226,19 @@ public class AnswerResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * The judge ID of an external survey is provided in the URL: check that it is valid.
+     */
+    private void checkJudgeIdOfExternalSurvey(AnswerDTO answerDTO) {
+        if (
+            answerDTO.getSurvey() != null &&
+            answerDTO.getSurvey().getId() != null &&
+            surveyRepository.existsByIdAndExternalTrue(answerDTO.getSurvey().getId()) &&
+            (answerDTO.getJudgeID() == null || !answerDTO.getJudgeID().matches(Constants.JUDGE_ID_REGEX))
+        ) {
+            throw new BadRequestAlertException("Invalid judge ID for an external survey", ENTITY_NAME, "invalidjudgeid");
+        }
     }
 }

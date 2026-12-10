@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute } from '@angular/router';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { provideTranslateService } from '@ngx-translate/core';
 
@@ -205,5 +205,89 @@ describe('SurveyAnswerComponent - Pool Introduction', () => {
     it('should initialize with empty poolIntroductionShown set', () => {
       expect(component.poolIntroductionShown.size).toBe(0);
     });
+  });
+});
+
+describe('SurveyAnswerComponent - Judge ID', () => {
+  const classicSurvey: ISurvey = {
+    id: 3,
+    surveyName: 'Classic Survey',
+    formURL: 'https://forms.google.com/test?entry=',
+    open: true,
+    language: 'EN',
+    uniqueChallengers: false,
+    external: false,
+    challengerPools: [
+      { id: 4, poolOrder: 1, challengersURL: 'https://test-bucket.s3.us-east-1.amazonaws.com/pool-4/', numberOfMatches: 2 },
+    ],
+  };
+  const externalSurvey: ISurvey = { ...classicSurvey, id: 4, surveyName: 'External Survey', external: true };
+
+  const createFixture = (survey: ISurvey, queryParams: Record<string, string> = {}): ComponentFixture<SurveyAnswerComponent> => {
+    TestBed.configureTestingModule({
+      imports: [SurveyAnswerComponent],
+      providers: [
+        provideTranslateService(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ survey }),
+            snapshot: { queryParamMap: convertToParamMap(queryParams) },
+          },
+        },
+      ],
+    });
+    return TestBed.createComponent(SurveyAnswerComponent);
+  };
+
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  it('should generate the judge ID of a classic survey', () => {
+    const component = createFixture(classicSurvey, { judgeId: 'ignored-judge' }).componentInstance;
+
+    component.ngOnInit();
+
+    expect(component.accessDenied()).toBe(false);
+    expect(component.judgeId()).toMatch(/^C_3_judge_[0-9a-f-]{36}$/);
+    TestBed.inject(HttpTestingController).expectOne(req => req.url === '/api/s3/list-media');
+  });
+
+  it('should use the judge ID provided in the URL for an external survey', () => {
+    const component = createFixture(externalSurvey, { judgeId: 'external-judge_1' }).componentInstance;
+
+    component.ngOnInit();
+
+    expect(component.accessDenied()).toBe(false);
+    expect(component.judgeId()).toBe('external-judge_1');
+    expect(component.getFormUrl()).toBe('https://forms.google.com/test?entry=external-judge_1');
+    TestBed.inject(HttpTestingController).expectOne(req => req.url === '/api/s3/list-media');
+  });
+
+  it.each<Record<string, string>>([{}, { judgeId: '' }, { judgeId: 'invalid judge' }, { judgeId: 'x'.repeat(256) }])(
+    'should deny access to an external survey with query params %j',
+    queryParams => {
+      const component = createFixture(externalSurvey, queryParams).componentInstance;
+
+      component.ngOnInit();
+
+      expect(component.accessDenied()).toBe(true);
+      expect(component.judgeId()).toBe('');
+      // Challengers must not be loaded
+      TestBed.inject(HttpTestingController).expectNone(req => req.url === '/api/s3/list-media');
+    },
+  );
+
+  it('should display the access denied message for an external survey without judge ID', () => {
+    const fixture = createFixture(externalSurvey);
+
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('.survey-no-access')).not.toBeNull();
+    expect(element.querySelector('jhi-survey-answer-match')).toBeNull();
   });
 });

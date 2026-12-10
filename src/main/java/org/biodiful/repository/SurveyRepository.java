@@ -16,4 +16,6 @@ public interface SurveyRepository extends JpaRepository<Survey, Long> {
     Page<Survey> findAllByOpenTrue(Pageable pageable);
 
     Optional<Survey> findByFriendlyURL(String friendlyURL);
+
+    boolean existsByIdAndExternalTrue(Long id);
 }

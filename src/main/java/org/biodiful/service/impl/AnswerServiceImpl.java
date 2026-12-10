@@ -2,9 +2,11 @@ package org.biodiful.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.biodiful.domain.Answer;
 import org.biodiful.repository.AnswerRepository;
+import org.biodiful.repository.SurveyRepository;
 import org.biodiful.service.AnswerService;
 import org.biodiful.service.dto.AnswerDTO;
 import org.biodiful.service.mapper.AnswerMapper;
@@ -28,9 +30,12 @@ public class AnswerServiceImpl implements AnswerService {
 
     private final AnswerMapper answerMapper;
 
-    public AnswerServiceImpl(AnswerRepository answerRepository, AnswerMapper answerMapper) {
+    private final SurveyRepository surveyRepository;
+
+    public AnswerServiceImpl(AnswerRepository answerRepository, AnswerMapper answerMapper, SurveyRepository surveyRepository) {
         this.answerRepository = answerRepository;
         this.answerMapper = answerMapper;
+        this.surveyRepository = surveyRepository;
     }
 
     @Override
@@ -43,6 +48,7 @@ public class AnswerServiceImpl implements AnswerService {
 
     /**
      * Save a list of answer.
+     * For external surveys, the previous answers of the same judge are replaced by the new ones.
      *
      * @param answersDTO the entities to save
      * @return the persisted entities
@@ -50,12 +56,30 @@ public class AnswerServiceImpl implements AnswerService {
     @Override
     public List<AnswerDTO> saveAll(List<AnswerDTO> answersDTO) {
         LOG.debug("Request to save all Answers : {}", answersDTO);
+        deletePreviousAnswersOfExternalSurveyJudges(answersDTO);
         List<Answer> answers = new ArrayList<>();
         for (AnswerDTO answerDTO : answersDTO) {
             answers.add(answerMapper.toEntity(answerDTO));
         }
         answers = answerRepository.saveAll(answers);
         return answerMapper.toDto(answers);
+    }
+
+    private void deletePreviousAnswersOfExternalSurveyJudges(List<AnswerDTO> answersDTO) {
+        answersDTO
+            .stream()
+            .filter(answerDTO -> answerDTO.getSurvey() != null && answerDTO.getSurvey().getId() != null && answerDTO.getJudgeID() != null)
+            .map(answerDTO -> Map.entry(answerDTO.getSurvey().getId(), answerDTO.getJudgeID()))
+            .distinct()
+            .filter(surveyAndJudge -> surveyRepository.existsByIdAndExternalTrue(surveyAndJudge.getKey()))
+            .forEach(surveyAndJudge -> {
+                LOG.debug(
+                    "Deleting previous answers of judge {} for external survey {}",
+                    surveyAndJudge.getValue(),
+                    surveyAndJudge.getKey()
+                );
+                answerRepository.deleteBySurveyIdAndJudgeID(surveyAndJudge.getKey(), surveyAndJudge.getValue());
+            });
     }
 
     @Override

@@ -16,9 +16,11 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.biodiful.IntegrationTest;
 import org.biodiful.domain.Answer;
+import org.biodiful.domain.Survey;
 import org.biodiful.repository.AnswerRepository;
 import org.biodiful.security.AuthoritiesConstants;
 import org.biodiful.service.dto.AnswerDTO;
+import org.biodiful.service.dto.SurveyDTO;
 import org.biodiful.service.mapper.AnswerMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -181,6 +183,166 @@ class AnswerResourceIT {
         assertThat(testAnswer2.getStartTime()).isEqualTo(UPDATED_START_TIME);
         assertThat(testAnswer2.getEndTime()).isEqualTo(UPDATED_END_TIME);
         assertThat(testAnswer2.getPoolNumber()).isEqualTo(UPDATED_POOL_NUMBER);
+    }
+
+    @Test
+    @Transactional
+    void createAllAnswersForExternalSurveyReplacesPreviousAnswersOfTheSameJudge() throws Exception {
+        Survey survey = persistSurvey(true);
+        em.persist(createEntity().judgeID("judge-1").winner("old-1").survey(survey));
+        em.persist(createEntity().judgeID("judge-1").winner("old-2").survey(survey));
+        em.persist(createEntity().judgeID("judge-2").winner("other-judge").survey(survey));
+        em.flush();
+
+        List<AnswerDTO> answersDTO = List.of(createAnswerDTO(survey, "judge-1", "new-1"), createAnswerDTO(survey, "judge-1", "new-2"));
+        restAnswerMockMvc
+            .perform(
+                post(ENTITY_API_URL + "/all")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(answersDTO))
+            )
+            .andExpect(status().isCreated());
+
+        List<Answer> surveyAnswers = answerRepository.findBySurveyId(survey.getId());
+        assertThat(surveyAnswers)
+            .filteredOn(a -> a.getJudgeID().equals("judge-1"))
+            .extracting(Answer::getWinner)
+            .containsExactlyInAnyOrder("new-1", "new-2");
+        assertThat(surveyAnswers)
+            .filteredOn(a -> a.getJudgeID().equals("judge-2"))
+            .extracting(Answer::getWinner)
+            .containsExactly("other-judge");
+    }
+
+    @Test
+    @Transactional
+    void createAllAnswersForExternalSurveyKeepsAnswersOfTheSameJudgeInOtherSurveys() throws Exception {
+        Survey externalSurvey = persistSurvey(true);
+        Survey otherSurvey = persistSurvey(true, "other-external-survey");
+        em.persist(createEntity().judgeID("judge-1").winner("other-survey").survey(otherSurvey));
+        em.flush();
+
+        List<AnswerDTO> answersDTO = List.of(createAnswerDTO(externalSurvey, "judge-1", "new-1"));
+        restAnswerMockMvc
+            .perform(
+                post(ENTITY_API_URL + "/all")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(answersDTO))
+            )
+            .andExpect(status().isCreated());
+
+        assertThat(answerRepository.findBySurveyId(otherSurvey.getId())).extracting(Answer::getWinner).containsExactly("other-survey");
+        assertThat(answerRepository.findBySurveyId(externalSurvey.getId())).extracting(Answer::getWinner).containsExactly("new-1");
+    }
+
+    @Test
+    @Transactional
+    void createAllAnswersForClassicSurveyKeepsPreviousAnswersOfTheSameJudge() throws Exception {
+        Survey survey = persistSurvey(false);
+        em.persist(createEntity().judgeID("judge-1").winner("old-1").survey(survey));
+        em.flush();
+
+        List<AnswerDTO> answersDTO = List.of(createAnswerDTO(survey, "judge-1", "new-1"));
+        restAnswerMockMvc
+            .perform(
+                post(ENTITY_API_URL + "/all")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(answersDTO))
+            )
+            .andExpect(status().isCreated());
+
+        assertThat(answerRepository.findBySurveyId(survey.getId()))
+            .extracting(Answer::getWinner)
+            .containsExactlyInAnyOrder("old-1", "new-1");
+    }
+
+    @Test
+    @Transactional
+    void createAllAnswersForExternalSurveyAcceptsUrlSafeJudgeId() throws Exception {
+        Survey survey = persistSurvey(true);
+        String judgeId = "Judge_1.a-b~" + "x".repeat(243); // 255 characters
+
+        List<AnswerDTO> answersDTO = List.of(createAnswerDTO(survey, judgeId, "new-1"));
+        restAnswerMockMvc
+            .perform(
+                post(ENTITY_API_URL + "/all")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(answersDTO))
+            )
+            .andExpect(status().isCreated());
+
+        assertThat(answerRepository.findBySurveyId(survey.getId())).extracting(Answer::getJudgeID).containsExactly(judgeId);
+    }
+
+    @Test
+    @Transactional
+    void createAllAnswersForExternalSurveyWithInvalidJudgeIdFails() throws Exception {
+        Survey survey = persistSurvey(true);
+
+        for (String invalidJudgeId : List.of("", "judge 1", "judge&id=2", "judgé", "x".repeat(256))) {
+            List<AnswerDTO> answersDTO = List.of(createAnswerDTO(survey, invalidJudgeId, "new-1"));
+            restAnswerMockMvc
+                .perform(
+                    post(ENTITY_API_URL + "/all")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsBytes(answersDTO))
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("error.invalidjudgeid"));
+        }
+
+        assertThat(answerRepository.findBySurveyId(survey.getId())).isEmpty();
+    }
+
+    @Test
+    @Transactional
+    void createAnswerForExternalSurveyWithInvalidJudgeIdFails() throws Exception {
+        Survey survey = persistSurvey(true);
+
+        restAnswerMockMvc
+            .perform(
+                post(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(createAnswerDTO(survey, "judge 1", "new-1")))
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("error.invalidjudgeid"));
+
+        assertThat(answerRepository.findBySurveyId(survey.getId())).isEmpty();
+    }
+
+    @Test
+    @Transactional
+    void createAllAnswersForClassicSurveyDoesNotRestrictJudgeId() throws Exception {
+        Survey survey = persistSurvey(false);
+
+        List<AnswerDTO> answersDTO = List.of(createAnswerDTO(survey, "judge 1", "new-1"));
+        restAnswerMockMvc
+            .perform(
+                post(ENTITY_API_URL + "/all")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(answersDTO))
+            )
+            .andExpect(status().isCreated());
+    }
+
+    private Survey persistSurvey(boolean external) {
+        return persistSurvey(external, "answer-it-survey");
+    }
+
+    private Survey persistSurvey(boolean external, String friendlyURL) {
+        Survey survey = SurveyResourceIT.createEntity().friendlyURL(friendlyURL).external(external);
+        em.persist(survey);
+        em.flush();
+        return survey;
+    }
+
+    private AnswerDTO createAnswerDTO(Survey survey, String judgeId, String winner) {
+        AnswerDTO answerDTO = answerMapper.toDto(createEntity().judgeID(judgeId).winner(winner));
+        SurveyDTO surveyDTO = new SurveyDTO();
+        surveyDTO.setId(survey.getId());
+        answerDTO.setSurvey(surveyDTO);
+        return answerDTO;
     }
 
     @Test

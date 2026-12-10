@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewEncapsulation, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { ISurvey } from 'app/entities/survey/survey.model';
 import { Subject, catchError, tap } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -10,6 +10,7 @@ import { Account } from 'app/core/auth/account.model';
 import { AccountService } from 'app/core/auth/account.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Meta } from '@angular/platform-browser';
+import { JUDGE_ID_QUERY_PARAM, isValidJudgeId } from 'app/survey/judge-id';
 
 @Component({
   selector: 'jhi-survey-presentation',
@@ -26,6 +27,8 @@ export class SurveyPresentationComponent implements OnInit {
   surveyAbsoluteUrl!: string;
   surveyAbsoluteUrlEncoded!: string;
   account = signal<Account | null>(null);
+  // Judge ID provided in the URL (only used by external surveys)
+  judgeId: string | null = null;
 
   private readonly destroy$ = new Subject<void>();
 
@@ -46,6 +49,7 @@ export class SurveyPresentationComponent implements OnInit {
         .subscribe(account => this.account.set(account));
 
       this.survey = survey;
+      this.judgeId = this.activatedRoute.snapshot.queryParamMap.get(JUDGE_ID_QUERY_PARAM);
 
       this.surveyService
         .getSurveyJudgesCount(survey.id)
@@ -91,6 +95,17 @@ export class SurveyPresentationComponent implements OnInit {
       // Reload parent with curent path
       window.parent.location.href = this.router.url;
     }
+  }
+
+  /**
+   * An external survey can only be accessed with a valid judge ID in the URL.
+   */
+  hasAccess(): boolean {
+    return !this.survey.external || isValidJudgeId(this.judgeId);
+  }
+
+  getAnswerQueryParams(): Params {
+    return this.survey.external && this.judgeId ? { [JUDGE_ID_QUERY_PARAM]: this.judgeId } : {};
   }
 
   initSurveyAbsoluteUrl(): void {

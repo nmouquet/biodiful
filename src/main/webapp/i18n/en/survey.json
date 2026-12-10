@@ -46,6 +46,7 @@
       "answer": "Answer the survey",
       "judgesCount": "people have already participated!",
       "moreInfo": "For more information, you can contact:",
+      "noAccess": "You do not have access to this survey. Please use the link that was provided to you.",
       "closedSurvey": "This survey is currently closed.",
       "share": "Help us share this study:",
       "language": "Language",

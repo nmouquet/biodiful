@@ -89,6 +89,30 @@ describe('Home Component', () => {
     });
   });
 
+  describe('surveys lists', () => {
+    it('should not list open external surveys, but list closed external surveys', () => {
+      // GIVEN
+      mockSurveyService.query = jest.fn(() =>
+        of({
+          body: [
+            { id: 1, surveyName: 'Open Survey', open: true, external: false },
+            { id: 2, surveyName: 'Open External Survey', open: true, external: true },
+            { id: 3, surveyName: 'Closed Survey', open: false, external: false },
+            { id: 4, surveyName: 'Closed External Survey', open: false, external: true },
+            { id: 5, surveyName: 'Open Survey Without Flag', open: true },
+          ],
+        }),
+      ) as any;
+
+      // WHEN
+      comp.ngOnInit();
+
+      // THEN
+      expect(comp.openSurveys().map(survey => survey.id)).toEqual([1, 5]);
+      expect(comp.closedSurveys().map(survey => survey.id)).toEqual([3, 4]);
+    });
+  });
+
   describe('login', () => {
     it('should navigate to /login on login', () => {
       // WHEN

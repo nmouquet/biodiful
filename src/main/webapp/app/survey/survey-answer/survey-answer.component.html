@@ -1,5 +1,9 @@
 <jhi-alert-error></jhi-alert-error>
-@if (showPoolIntroduction()) {
+@if (accessDenied()) {
+  <div class="alert alert-danger survey-no-access" role="alert" jhiTranslate="biodifulApp.survey.noAccess">
+    Vous n'avez pas accès à cette campagne.
+  </div>
+} @else if (showPoolIntroduction()) {
   <jhi-survey-answer-pool-intro
     [poolNumber]="currentPoolIndex + 1"
     [introductionMessage]="getIntroductionForCurrentPool()"

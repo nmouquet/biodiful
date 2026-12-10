@@ -21,11 +21,18 @@
 </div>
 <div class="row justify-content-center row-3">
   <div class="col-md-6">
-    @if (survey.open || account() !== null) {
+    @if ((survey.open || account() !== null) && hasAccess()) {
       <div class="start-survey">
-        <button class="btn btn-primary p-3" [routerLink]="['/survey', survey.id, 'answer']">
+        <button class="btn btn-primary p-3" [routerLink]="['/survey', survey.id, 'answer']" [queryParams]="getAnswerQueryParams()">
           <fa-icon icon="list"></fa-icon>&nbsp;<span jhiTranslate="biodifulApp.survey.answer">Répondre à la campagne</span>
         </button>
+      </div>
+    }
+    @if (survey.open && !hasAccess()) {
+      <div class="row justify-content-center">
+        <div class="alert alert-danger survey-no-access" role="alert" jhiTranslate="biodifulApp.survey.noAccess">
+          Vous n'avez pas accès à cette campagne.
+        </div>
       </div>
     }
     @if (!survey.open) {
@@ -41,24 +48,27 @@
     </div>
   </div>
 
-  <div class="col-md-6">
-    <div class="share-survey" jhiTranslate="biodifulApp.survey.share">Aidez nous à faire circuler cette étude:</div>
-    <div class="share-survey-links">
-      <a target="_blank" [href]="getBlueskyUrl()" class="btn btn-social btn-bluesky m-2">
-        <fa-icon [icon]="['fab', 'bluesky']"></fa-icon>&nbsp; BlueSky
-      </a>
-      <a target="_blank" [href]="getFacebookUrl()" class="btn btn-social btn-facebook m-2">
-        <fa-icon [icon]="['fab', 'facebook']"></fa-icon>&nbsp; Facebook
-      </a>
-      <a target="_blank" class="btn btn-social btn-xsocial m-2" [href]="getTwitterUrl()">
-        <fa-icon [icon]="['fab', 'x-twitter']"></fa-icon>&nbsp; X (Twitter)
-      </a>
-      <a class="btn btn-primary m-2" [href]="getMailToHref()" target="_top">
-        <fa-icon icon="envelope"></fa-icon>&nbsp;
-        <span>Mail</span>
-      </a>
+  <!-- External surveys require a judge ID in the URL: sharing their URL is pointless -->
+  @if (!survey.external) {
+    <div class="col-md-6">
+      <div class="share-survey" jhiTranslate="biodifulApp.survey.share">Aidez nous à faire circuler cette étude:</div>
+      <div class="share-survey-links">
+        <a target="_blank" [href]="getBlueskyUrl()" class="btn btn-social btn-bluesky m-2">
+          <fa-icon [icon]="['fab', 'bluesky']"></fa-icon>&nbsp; BlueSky
+        </a>
+        <a target="_blank" [href]="getFacebookUrl()" class="btn btn-social btn-facebook m-2">
+          <fa-icon [icon]="['fab', 'facebook']"></fa-icon>&nbsp; Facebook
+        </a>
+        <a target="_blank" class="btn btn-social btn-xsocial m-2" [href]="getTwitterUrl()">
+          <fa-icon [icon]="['fab', 'x-twitter']"></fa-icon>&nbsp; X (Twitter)
+        </a>
+        <a class="btn btn-primary m-2" [href]="getMailToHref()" target="_top">
+          <fa-icon icon="envelope"></fa-icon>&nbsp;
+          <span>Mail</span>
+        </a>
+      </div>
     </div>
-  </div>
+  }
 </div>
 
 @if (survey.contactsDescription && survey.contactsDescription.length > 0) {
