@@ -12,6 +12,7 @@ import { AnswerService } from 'app/entities/answer/service/answer.service';
 import { v4 as uuidv4 } from 'uuid';
 import { HttpClient } from '@angular/common/http';
 import SharedModule from 'app/shared/shared.module';
+import { JUDGE_ID_QUERY_PARAM, isValidJudgeId } from 'app/survey/judge-id';
 
 interface S3MediaListResponse {
   mediaUrls: string[];
@@ -39,6 +40,8 @@ export class SurveyAnswerComponent implements OnInit {
   challengerOne = signal<Challenger | undefined>(undefined);
   challengerTwo = signal<Challenger | undefined>(undefined);
   isAllMatchesCompleted = signal(false);
+  // An external survey cannot be answered without a valid judge ID in the URL
+  accessDenied = signal(false);
   showPoolIntroduction = signal(false);
   poolIntroductionShown = new Set<number>();
   matchStarts!: dayjs.Dayjs;
@@ -56,11 +59,14 @@ export class SurveyAnswerComponent implements OnInit {
 
     // TODO send GA event with survey ID?
 
+    if (!this.initJudgeId()) {
+      this.accessDenied.set(true);
+      return;
+    }
+
     this.initChallengers();
 
-    this.initJudgeId();
-
-    this.socialFormUrl = this.sanitizer.bypassSecurityTrustResourceUrl((this.survey.formURL ?? '') + this.judgeId());
+    this.socialFormUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.getFormUrl());
   }
 
   initChallengers(): void {
@@ -131,8 +137,26 @@ export class SurveyAnswerComponent implements OnInit {
     }
   }
 
-  initJudgeId(): void {
-    this.judgeId.set(`C_${this.survey.id}_judge_${uuidv4()}`);
+  /**
+   * Initializes the judge ID: provided in the URL for an external survey, generated otherwise.
+   *
+   * @returns false if the survey is external and no valid judge ID is provided in the URL
+   */
+  initJudgeId(): boolean {
+    if (this.survey.external) {
+      const judgeId = this.activatedRoute.snapshot.queryParamMap.get(JUDGE_ID_QUERY_PARAM);
+      if (!isValidJudgeId(judgeId)) {
+        return false;
+      }
+      this.judgeId.set(judgeId);
+    } else {
+      this.judgeId.set(`C_${this.survey.id}_judge_${uuidv4()}`);
+    }
+    return true;
+  }
+
+  getFormUrl(): string {
+    return (this.survey.formURL ?? '') + encodeURIComponent(this.judgeId());
   }
 
   initNextMatch(): void {
@@ -298,7 +322,7 @@ export class SurveyAnswerComponent implements OnInit {
   private onSaveResponseSuccess(): void {
     // alert('Save success!');
     if (this.survey.formURL) {
-      window.location.href = this.survey.formURL + this.judgeId();
+      window.location.href = this.getFormUrl();
     }
   }
 }

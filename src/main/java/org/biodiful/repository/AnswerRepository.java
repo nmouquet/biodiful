@@ -18,4 +18,8 @@ public interface AnswerRepository extends JpaRepository<Answer, Long> {
     List<Answer> findBySurveyId(long surveyId);
 
     void deleteBySurveyId(Long surveyId);
+
+    @Modifying
+    @Query("delete from Answer a where a.survey.id = :surveyId and a.judgeID = :judgeId")
+    void deleteBySurveyIdAndJudgeID(Long surveyId, String judgeId);
 }

@@ -333,6 +333,19 @@
             </div>
           }
         </div>
+
+        @let externalRef = editForm.get('external')!;
+        <div class="mb-3" [ngbTooltip]="'biodifulApp.survey.externalHelp' | translate">
+          <label class="form-label" for="field_external" jhiTranslate="biodifulApp.survey.external">External</label>
+          <input type="checkbox" class="form-check" name="external" id="field_external" data-cy="external" formControlName="external" />
+          @if (externalRef.invalid && (externalRef.dirty || externalRef.touched)) {
+            <div>
+              @if (editForm.get('external')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
       </div>
 
       <div>

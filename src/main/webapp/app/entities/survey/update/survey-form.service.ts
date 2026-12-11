@@ -15,7 +15,7 @@ type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>
  */
 type SurveyFormGroupInput = ISurvey | PartialWithRequiredKeyOf<NewSurvey>;
 
-type SurveyFormDefaults = Pick<NewSurvey, 'id' | 'open' | 'uniqueChallengers' | 'challengerPools'>;
+type SurveyFormDefaults = Pick<NewSurvey, 'id' | 'open' | 'uniqueChallengers' | 'external' | 'challengerPools'>;
 
 type ChallengerPoolFormGroupContent = {
   id: FormControl<number | null>;
@@ -39,6 +39,7 @@ type SurveyFormGroupContent = {
   open: FormControl<ISurvey['open']>;
   language: FormControl<ISurvey['language']>;
   uniqueChallengers: FormControl<ISurvey['uniqueChallengers']>;
+  external: FormControl<ISurvey['external']>;
 };
 
 export type SurveyFormGroup = FormGroup<SurveyFormGroupContent>;
@@ -82,6 +83,9 @@ export class SurveyFormService {
         validators: [Validators.required],
       }),
       uniqueChallengers: new FormControl(surveyRawValue.uniqueChallengers, {
+        validators: [Validators.required],
+      }),
+      external: new FormControl(surveyRawValue.external, {
         validators: [Validators.required],
       }),
     });
@@ -140,6 +144,7 @@ export class SurveyFormService {
       id: null,
       open: false,
       uniqueChallengers: false,
+      external: false,
       challengerPools: [],
     };
   }

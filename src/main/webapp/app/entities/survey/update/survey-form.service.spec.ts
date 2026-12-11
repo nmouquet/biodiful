@@ -30,6 +30,7 @@ describe('Survey Form Service', () => {
             open: expect.any(Object),
             language: expect.any(Object),
             uniqueChallengers: expect.any(Object),
+            external: expect.any(Object),
             challengerPools: expect.any(Object),
           }),
         );
@@ -51,6 +52,7 @@ describe('Survey Form Service', () => {
             open: expect.any(Object),
             language: expect.any(Object),
             uniqueChallengers: expect.any(Object),
+            external: expect.any(Object),
             challengerPools: expect.any(Object),
           }),
         );

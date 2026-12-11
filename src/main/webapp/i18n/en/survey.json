@@ -46,10 +46,13 @@
       "answer": "Answer the survey",
       "judgesCount": "people have already participated!",
       "moreInfo": "For more information, you can contact:",
+      "noAccess": "You do not have access to this survey. Please use the link that was provided to you.",
       "closedSurvey": "This survey is currently closed.",
       "share": "Help us share this study:",
       "language": "Language",
-      "uniqueChallengers": "Unique Challengers"
+      "uniqueChallengers": "Unique Challengers",
+      "external": "External",
+      "externalHelp": "An external survey does not generate a judge ID: it must be provided in the survey URL (?judgeId=...). External surveys are only accessible via their URL and are not listed on the home page while open."
     }
   }
 }

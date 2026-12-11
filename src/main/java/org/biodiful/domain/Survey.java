@@ -69,6 +69,10 @@ public class Survey implements Serializable {
     @Column(name = "unique_challengers", nullable = false)
     private Boolean uniqueChallengers;
 
+    @NotNull
+    @Column(name = "is_external", nullable = false)
+    private Boolean external;
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public Long getId() {
@@ -245,6 +249,19 @@ public class Survey implements Serializable {
         this.uniqueChallengers = uniqueChallengers;
     }
 
+    public Boolean getExternal() {
+        return this.external;
+    }
+
+    public Survey external(Boolean external) {
+        this.setExternal(external);
+        return this;
+    }
+
+    public void setExternal(Boolean external) {
+        this.external = external;
+    }
+
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
 
     @Override
@@ -279,6 +296,7 @@ public class Survey implements Serializable {
             ", open='" + getOpen() + "'" +
             ", language='" + getLanguage() + "'" +
             ", uniqueChallengers='" + getUniqueChallengers() + "'" +
+            ", external='" + getExternal() + "'" +
             "}";
     }
 }

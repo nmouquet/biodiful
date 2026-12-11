@@ -46,10 +46,13 @@
       "answer": "Responde la encuesta",
       "judgesCount": "personas ya han participado!",
       "moreInfo": "Para más información, puedes contactar:",
+      "noAccess": "No tiene acceso a esta campaña. Utilice el enlace que se le ha proporcionado.",
       "closedSurvey": "Este encuesta está actualmente cerrado.",
       "share": "Ayúdanos a compartir este estudio:",
       "language": "Language",
-      "uniqueChallengers": "Unique Challengers"
+      "uniqueChallengers": "Unique Challengers",
+      "external": "Externa",
+      "externalHelp": "Una campaña externa no genera un identificador de juez: debe proporcionarse en la URL de la campaña (?judgeId=...). Las campañas externas solo son accesibles a través de su URL y no aparecen en la página de inicio mientras están abiertas."
     }
   }
 }
