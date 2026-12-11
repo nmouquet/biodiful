@@ -69,3 +69,10 @@ button {
     opacity: 0.5;
   }
 }
+
+// Media locked while the other one is playing
+.media-locked {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
