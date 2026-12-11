@@ -51,8 +51,19 @@
           poster="/content/images/video.png"
           [autoplay]="randomPlayOrder() === 'LEFT'"
           (timeupdate)="onLeftTimeUpdate($event)"
+          (play)="onLeftPlay($event)"
+          (pause)="onLeftStop()"
+          (ended)="onLeftStop()"
           class="w-100 video-player"
+          [class.media-locked]="leftLocked()"
+          [attr.aria-disabled]="leftLocked()"
+          data-cy="leftVideo"
         ></video>
+        @if (leftLocked()) {
+          <small class="d-block text-muted mt-1" data-cy="leftMediaLocked" jhiTranslate="biodifulApp.answer.match.otherMediaPlaying"
+            >Pause the other media to play this one</small
+          >
+        }
         <button
           class="btn btn-primary w-100 mt-2"
           [disabled]="!canSubmit()"
@@ -70,8 +81,19 @@
           poster="/content/images/video.png"
           [autoplay]="randomPlayOrder() === 'RIGHT'"
           (timeupdate)="onRightTimeUpdate($event)"
+          (play)="onRightPlay($event)"
+          (pause)="onRightStop()"
+          (ended)="onRightStop()"
           class="w-100 video-player"
+          [class.media-locked]="rightLocked()"
+          [attr.aria-disabled]="rightLocked()"
+          data-cy="rightVideo"
         ></video>
+        @if (rightLocked()) {
+          <small class="d-block text-muted mt-1" data-cy="rightMediaLocked" jhiTranslate="biodifulApp.answer.match.otherMediaPlaying"
+            >Pause the other media to play this one</small
+          >
+        }
         <button
           class="btn btn-primary w-100 mt-2"
           [disabled]="!canSubmit()"
@@ -87,18 +109,33 @@
   @case ('AUDIO') {
     <div class="row">
       <div class="col-12 col-sm-6 mb-3 mb-sm-0 text-center">
-        <div class="audio-placeholder mb-1 hand" (click)="toggleLeftAudio(leftAudio)">
-          <fa-icon [icon]="leftAudioPlaying() ? 'pause' : 'play'"></fa-icon>
+        <div
+          class="audio-placeholder mb-1 hand"
+          [class.media-locked]="leftLocked()"
+          [attr.aria-disabled]="leftLocked()"
+          (click)="toggleLeftAudio(leftAudio)"
+          data-cy="leftAudioToggle"
+        >
+          <fa-icon [icon]="leftPlaying() ? 'pause' : 'play'"></fa-icon>
         </div>
         <audio
           #leftAudio
           [src]="challengerOne()!.url"
           controls
           (timeupdate)="onLeftTimeUpdate($event)"
-          (play)="onLeftAudioPlay()"
-          (pause)="onLeftAudioPause()"
+          (play)="onLeftPlay($event)"
+          (pause)="onLeftStop()"
+          (ended)="onLeftStop()"
           class="w-100"
+          [class.media-locked]="leftLocked()"
+          [attr.aria-disabled]="leftLocked()"
+          data-cy="leftAudio"
         ></audio>
+        @if (leftLocked()) {
+          <small class="d-block text-muted mt-1" data-cy="leftMediaLocked" jhiTranslate="biodifulApp.answer.match.otherMediaPlaying"
+            >Pause the other media to play this one</small
+          >
+        }
         <button
           class="btn btn-primary w-100 mt-2"
           [disabled]="!canSubmit()"
@@ -109,18 +146,33 @@
         </button>
       </div>
       <div class="col-12 col-sm-6 text-center">
-        <div class="audio-placeholder mb-1 hand" (click)="toggleRightAudio(rightAudio)">
-          <fa-icon [icon]="rightAudioPlaying() ? 'pause' : 'play'"></fa-icon>
+        <div
+          class="audio-placeholder mb-1 hand"
+          [class.media-locked]="rightLocked()"
+          [attr.aria-disabled]="rightLocked()"
+          (click)="toggleRightAudio(rightAudio)"
+          data-cy="rightAudioToggle"
+        >
+          <fa-icon [icon]="rightPlaying() ? 'pause' : 'play'"></fa-icon>
         </div>
         <audio
           #rightAudio
           [src]="challengerTwo()!.url"
           controls
           (timeupdate)="onRightTimeUpdate($event)"
-          (play)="onRightAudioPlay()"
-          (pause)="onRightAudioPause()"
+          (play)="onRightPlay($event)"
+          (pause)="onRightStop()"
+          (ended)="onRightStop()"
           class="w-100"
+          [class.media-locked]="rightLocked()"
+          [attr.aria-disabled]="rightLocked()"
+          data-cy="rightAudio"
         ></audio>
+        @if (rightLocked()) {
+          <small class="d-block text-muted mt-1" data-cy="rightMediaLocked" jhiTranslate="biodifulApp.answer.match.otherMediaPlaying"
+            >Pause the other media to play this one</small
+          >
+        }
         <button
           class="btn btn-primary w-100 mt-2"
           [disabled]="!canSubmit()"

@@ -28,7 +28,8 @@
       "survey": "Survey",
       "match": {
         "chooseVideo": "Elige este vídeo",
-        "chooseAudio": "Elige este audio"
+        "chooseAudio": "Elige este audio",
+        "otherMediaPlaying": "Pausa el otro medio para reproducir este"
       }
     }
   }

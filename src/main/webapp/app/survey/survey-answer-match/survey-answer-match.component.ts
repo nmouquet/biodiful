@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, input, output, signal, ChangeDetectionStrategy, WritableSignal } from '@angular/core';
 import { Challenger } from 'app/shared/model/challenger.model';
 import SharedModule from 'app/shared/shared.module';
 
@@ -29,9 +29,11 @@ export class SurveyAnswerMatchComponent {
   rightPlayed90Percent = signal(false);
   randomPlayOrder = signal<'LEFT' | 'RIGHT'>('LEFT');
 
-  // Audio playback state
-  leftAudioPlaying = signal(false);
-  rightAudioPlaying = signal(false);
+  // Playback state (audio and video) - only one media can play at a time
+  leftPlaying = signal(false);
+  rightPlaying = signal(false);
+  leftLocked = computed(() => this.rightPlaying());
+  rightLocked = computed(() => this.leftPlaying());
 
   // Computed: detect media type from first challenger
   mediaType = computed(() => this.challengerOne()?.type ?? 'IMAGE');
@@ -73,8 +75,8 @@ export class SurveyAnswerMatchComponent {
       this.rightPlaybackProgress.set(0);
       this.leftPlayed90Percent.set(false);
       this.rightPlayed90Percent.set(false);
-      this.leftAudioPlaying.set(false);
-      this.rightAudioPlaying.set(false);
+      this.leftPlaying.set(false);
+      this.rightPlaying.set(false);
 
       // Check if URLs have changed to trigger loading state
       const leftUrl = left?.url ?? '';
@@ -161,41 +163,47 @@ export class SurveyAnswerMatchComponent {
     }
   }
 
-  // Audio play/pause control methods
+  // Audio play/pause control (custom button). Playing state is only updated from media events.
   toggleLeftAudio(audioElement: HTMLAudioElement): void {
-    if (this.leftAudioPlaying()) {
-      audioElement.pause();
-      this.leftAudioPlaying.set(false);
-    } else {
-      audioElement.play();
-      this.leftAudioPlaying.set(true);
-    }
+    this.toggleAudio(audioElement, this.leftPlaying(), this.leftLocked());
   }
 
   toggleRightAudio(audioElement: HTMLAudioElement): void {
-    if (this.rightAudioPlaying()) {
+    this.toggleAudio(audioElement, this.rightPlaying(), this.rightLocked());
+  }
+
+  // Media play/pause/ended events (audio and video)
+  onLeftPlay(event: Event): void {
+    this.handlePlay(event, this.leftLocked(), this.leftPlaying);
+  }
+
+  onRightPlay(event: Event): void {
+    this.handlePlay(event, this.rightLocked(), this.rightPlaying);
+  }
+
+  onLeftStop(): void {
+    this.leftPlaying.set(false);
+  }
+
+  onRightStop(): void {
+    this.rightPlaying.set(false);
+  }
+
+  private toggleAudio(audioElement: HTMLAudioElement, playing: boolean, locked: boolean): void {
+    if (playing) {
       audioElement.pause();
-      this.rightAudioPlaying.set(false);
-    } else {
-      audioElement.play();
-      this.rightAudioPlaying.set(true);
+    } else if (!locked) {
+      // play() may reject (e.g. autoplay policy): state stays unchanged since no play event fires
+      audioElement.play().catch(() => undefined);
     }
   }
 
-  // Update playing state when audio events fire
-  onLeftAudioPlay(): void {
-    this.leftAudioPlaying.set(true);
-  }
-
-  onLeftAudioPause(): void {
-    this.leftAudioPlaying.set(false);
-  }
-
-  onRightAudioPlay(): void {
-    this.rightAudioPlaying.set(true);
-  }
-
-  onRightAudioPause(): void {
-    this.rightAudioPlaying.set(false);
+  private handlePlay(event: Event, locked: boolean, playing: WritableSignal<boolean>): void {
+    if (locked) {
+      // The other media is playing: block this one even if started from native controls
+      (event.target as HTMLMediaElement).pause();
+      return;
+    }
+    playing.set(true);
   }
 }
