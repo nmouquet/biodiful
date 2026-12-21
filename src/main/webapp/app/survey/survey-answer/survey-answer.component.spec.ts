@@ -8,6 +8,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { SurveyAnswerComponent } from './survey-answer.component';
 import { ISurvey } from 'app/entities/survey/survey.model';
 import { AnswerService } from 'app/entities/answer/service/answer.service';
+import { Challenger } from 'app/shared/model/challenger.model';
 
 describe('SurveyAnswerComponent - Pool Introduction', () => {
   let component: SurveyAnswerComponent;
@@ -254,6 +255,7 @@ describe('SurveyAnswerComponent - Judge ID', () => {
     expect(component.accessDenied()).toBe(false);
     expect(component.judgeId()).toMatch(/^C_3_judge_[0-9a-f-]{36}$/);
     TestBed.inject(HttpTestingController).expectOne(req => req.url === '/api/s3/list-media');
+    TestBed.inject(HttpTestingController).expectOne(req => req.url.endsWith('/pools/4/weights'));
   });
 
   it('should use the judge ID provided in the URL for an external survey', () => {
@@ -265,6 +267,7 @@ describe('SurveyAnswerComponent - Judge ID', () => {
     expect(component.judgeId()).toBe('external-judge_1');
     expect(component.getFormUrl()).toBe('https://forms.google.com/test?entry=external-judge_1');
     TestBed.inject(HttpTestingController).expectOne(req => req.url === '/api/s3/list-media');
+    TestBed.inject(HttpTestingController).expectOne(req => req.url.endsWith('/pools/4/weights'));
   });
 
   it.each<Record<string, string>>([{}, { judgeId: '' }, { judgeId: 'invalid judge' }, { judgeId: 'x'.repeat(256) }])(
@@ -278,6 +281,7 @@ describe('SurveyAnswerComponent - Judge ID', () => {
       expect(component.judgeId()).toBe('');
       // Challengers must not be loaded
       TestBed.inject(HttpTestingController).expectNone(req => req.url === '/api/s3/list-media');
+      TestBed.inject(HttpTestingController).expectNone(req => req.url.includes('/weights'));
     },
   );
 
@@ -289,5 +293,190 @@ describe('SurveyAnswerComponent - Judge ID', () => {
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('.survey-no-access')).not.toBeNull();
     expect(element.querySelector('jhi-survey-answer-match')).toBeNull();
+  });
+});
+
+describe('SurveyAnswerComponent - Weighted draw', () => {
+  const POOL_1_URL = 'https://test-bucket.s3.fr-par.scw.cloud/pool-1/';
+  const POOL_2_URL = 'https://test-bucket.s3.fr-par.scw.cloud/pool-2/';
+
+  const survey: ISurvey = {
+    id: 5,
+    surveyName: 'Weighted Survey',
+    formURL: 'https://forms.google.com/test?entry=',
+    open: true,
+    language: 'EN',
+    uniqueChallengers: false,
+    external: false,
+    challengerPools: [
+      { id: 11, poolOrder: 1, challengersURL: POOL_1_URL, numberOfMatches: 2 },
+      { id: 12, poolOrder: 2, challengersURL: POOL_2_URL, numberOfMatches: 2 },
+    ],
+  };
+
+  const mediaUrls = (folder: string, ...ids: string[]): string[] => ids.map(id => `${folder}${id}.jpg?X-Amz-Signature=test`);
+
+  const challengers = (...ids: string[]): Challenger[] => ids.map(id => new Challenger(id, `https://bucket/${id}.jpg`, 'IMAGE'));
+
+  let httpMock: HttpTestingController;
+
+  const createComponent = (testedSurvey: ISurvey = survey): SurveyAnswerComponent => {
+    TestBed.configureTestingModule({
+      imports: [SurveyAnswerComponent],
+      providers: [
+        provideTranslateService(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ survey: testedSurvey }),
+            snapshot: { queryParamMap: convertToParamMap({}) },
+          },
+        },
+      ],
+    });
+    httpMock = TestBed.inject(HttpTestingController);
+    const component = TestBed.createComponent(SurveyAnswerComponent).componentInstance;
+    component.survey = testedSurvey;
+    return component;
+  };
+
+  const drawnIds = (component: SurveyAnswerComponent): (string | undefined)[] => [
+    component.challengerOne()?.id,
+    component.challengerTwo()?.id,
+  ];
+
+  afterEach(() => {
+    httpMock.verify();
+    jest.restoreAllMocks();
+  });
+
+  it('should load the media and the weights of each pool when the survey is opened', () => {
+    const component = createComponent();
+
+    component.ngOnInit();
+
+    httpMock
+      .expectOne(req => req.url === '/api/s3/list-media' && req.params.get('folderUrl') === POOL_1_URL)
+      .flush({
+        mediaUrls: mediaUrls(POOL_1_URL, 'image001', 'image002', 'image003'),
+      });
+    httpMock
+      .expectOne(req => req.url === '/api/s3/list-media' && req.params.get('folderUrl') === POOL_2_URL)
+      .flush({
+        mediaUrls: mediaUrls(POOL_2_URL, 'image101', 'image102'),
+      });
+    // The weights file is read at each opening: the request is never cached by the browser (Cache-Control: no-store)
+    httpMock.expectOne('api/surveys/5/pools/11/weights').flush({ image001: 0, image002: 1 });
+    httpMock.expectOne('api/surveys/5/pools/12/weights').flush({});
+
+    expect(component.poolWeights).toEqual([{ image001: 0, image002: 1 }, {}]);
+    expect(component.challengerPools()[0].map(challenger => challenger.id)).toEqual(['image001', 'image002', 'image003']);
+    // image001 has a weight of 0: the first match is image002 against image003
+    expect(drawnIds(component).sort()).toEqual(['image002', 'image003']);
+  });
+
+  it('should draw uniformly when the weights cannot be retrieved', () => {
+    const component = createComponent({ ...survey, challengerPools: [survey.challengerPools![0]] });
+
+    component.ngOnInit();
+
+    httpMock.expectOne(req => req.url === '/api/s3/list-media').flush({ mediaUrls: mediaUrls(POOL_1_URL, 'image001', 'image002') });
+    httpMock.expectOne('api/surveys/5/pools/11/weights').flush('Server error', { status: 500, statusText: 'Internal Server Error' });
+
+    expect(component.poolWeights).toEqual([{}]);
+    expect(drawnIds(component).sort()).toEqual(['image001', 'image002']);
+  });
+
+  it('should not request the weights of a pool without ID', () => {
+    const component = createComponent({ ...survey, challengerPools: [{ ...survey.challengerPools![0], id: undefined }] });
+
+    component.ngOnInit();
+
+    httpMock.expectOne(req => req.url === '/api/s3/list-media').flush({ mediaUrls: mediaUrls(POOL_1_URL, 'image001', 'image002') });
+    httpMock.expectNone(req => req.url.includes('/weights'));
+
+    expect(component.poolWeights).toEqual([{}]);
+    expect(drawnIds(component).sort()).toEqual(['image001', 'image002']);
+  });
+
+  it('should never draw a media with a weight of 0', () => {
+    const component = createComponent();
+    component.currentPoolIndex = 0;
+    component.poolWeights = [{ image001: 0, image003: 0.5 }];
+    const pool = challengers('image001', 'image002', 'image003', 'image004');
+
+    for (let i = 0; i < 500; i++) {
+      component.initNextChallengers(pool);
+      expect(drawnIds(component)).not.toContain('image001');
+      expect(component.challengerOne()?.id).not.toBe(component.challengerTwo()?.id);
+    }
+  });
+
+  it('should use the weights of the current pool', () => {
+    const component = createComponent();
+    component.currentPoolIndex = 1;
+    component.poolWeights = [{ image002: 0 }, { image001: 0 }];
+    const pool = challengers('image001', 'image002', 'image003');
+
+    for (let i = 0; i < 200; i++) {
+      component.initNextChallengers(pool);
+      expect(drawnIds(component).sort()).toEqual(['image002', 'image003']);
+    }
+  });
+
+  it('should draw the media proportionally to their weights', () => {
+    // Weights 0.1, 0.5 and 1 (image003 is missing from the weights): 0.95 * 1.6 = 1.52 falls on image003 (cumulated weights 0.1, 0.6, 1.6)
+    // Then 0 draws image001 among image001 and image002, and 0.1 (< 0.5) keeps the order
+    jest.spyOn(Math, 'random').mockReturnValueOnce(0.95).mockReturnValueOnce(0).mockReturnValueOnce(0.1);
+    const component = createComponent();
+    component.currentPoolIndex = 0;
+    component.poolWeights = [{ image001: 0.1, image002: 0.5 }];
+
+    component.initNextChallengers(challengers('image001', 'image002', 'image003'));
+
+    expect(drawnIds(component)).toEqual(['image003', 'image001']);
+  });
+
+  it('should remove the 2 drawn media from the pool with unique challengers', () => {
+    const component = createComponent({ ...survey, uniqueChallengers: true });
+    component.currentPoolIndex = 0;
+    component.poolWeights = [{ image004: 0 }];
+    const pool = challengers('image001', 'image002', 'image003', 'image004', 'image005');
+
+    component.initNextChallengers(pool);
+    const firstMatch = drawnIds(component);
+    component.initNextChallengers(pool);
+    const secondMatch = drawnIds(component);
+
+    expect(pool.map(challenger => challenger.id)).toEqual(['image004']);
+    expect([...firstMatch, ...secondMatch].sort()).toEqual(['image001', 'image002', 'image003', 'image005']);
+  });
+
+  it('should report an error instead of looping forever when the pool has not enough media left', () => {
+    const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => undefined);
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const component = createComponent();
+    component.currentPoolIndex = 0;
+    component.poolWeights = [{}];
+
+    component.initNextChallengers(challengers('image001'));
+
+    expect(alertSpy).toHaveBeenCalled();
+    expect(drawnIds(component)).toEqual([undefined, undefined]);
+  });
+
+  it('should warn when the draw is uniform because less than 2 media have a weight above 0', () => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const component = createComponent();
+    component.currentPoolIndex = 0;
+    component.poolWeights = [{ image001: 0, image002: 0, image003: 1 }];
+
+    component.initNextChallengers(challengers('image001', 'image002', 'image003'));
+
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('uniform draw'));
+    expect(component.challengerOne()).toBeDefined();
+    expect(component.challengerTwo()).toBeDefined();
   });
 });

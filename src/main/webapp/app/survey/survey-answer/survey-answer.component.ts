@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Challenger, MediaType } from 'app/shared/model/challenger.model';
-import { catchError, tap } from 'rxjs';
+import { Observable, catchError, forkJoin, of, tap } from 'rxjs';
 import { NewAnswer } from 'app/entities/answer/answer.model';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ISurvey } from 'app/entities/survey/survey.model';
@@ -13,6 +13,9 @@ import { v4 as uuidv4 } from 'uuid';
 import { HttpClient } from '@angular/common/http';
 import SharedModule from 'app/shared/shared.module';
 import { JUDGE_ID_QUERY_PARAM, isValidJudgeId } from 'app/survey/judge-id';
+import { SurveyService } from 'app/entities/survey/service/survey.service';
+import { IChallengerPool, MediaWeights } from 'app/entities/challenger-pool/challenger-pool.model';
+import { drawPair } from 'app/survey/weighted-draw';
 
 interface S3MediaListResponse {
   mediaUrls: string[];
@@ -36,6 +39,8 @@ export class SurveyAnswerComponent implements OnInit {
   answers = signal<NewAnswer[]>([]);
   // Array containing the pools of challengers:
   challengerPools = signal<Challenger[][]>([]);
+  // Draw weights of the media of each pool, in the same order as challengerPools (no weights: uniform draw)
+  poolWeights: MediaWeights[] = [];
   currentPoolIndex = 0;
   challengerOne = signal<Challenger | undefined>(undefined);
   challengerTwo = signal<Challenger | undefined>(undefined);
@@ -51,6 +56,7 @@ export class SurveyAnswerComponent implements OnInit {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly answerService = inject(AnswerService);
   private readonly http = inject(HttpClient);
+  private readonly surveyService = inject(SurveyService);
 
   ngOnInit(): void {
     this.activatedRoute.data.subscribe(({ survey }) => {
@@ -75,13 +81,19 @@ export class SurveyAnswerComponent implements OnInit {
 
     sortedPools.forEach((pool, index) => {
       if (pool.challengersURL) {
-        // Call backend endpoint to list media files from S3
-        this.http
-          .get<S3MediaListResponse>('/api/s3/list-media', {
+        // Call backend endpoints to list media files from S3 and to read the weights file of the pool, which is read
+        // when the participant opens the survey so that its latest version is used
+        forkJoin({
+          media: this.http.get<S3MediaListResponse>('/api/s3/list-media', {
             params: { folderUrl: pool.challengersURL },
-          })
+          }),
+          weights: this.getPoolWeights(pool),
+        })
           .pipe(
-            tap(response => this.onGetChallengersSuccess(response, index)),
+            tap(({ media, weights }) => {
+              this.poolWeights[index] = weights;
+              this.onGetChallengersSuccess(media, index);
+            }),
             catchError(error => {
               this.onError(`Failed to retrieve challengers for Pool ${index + 1} - ${error.message ?? 'Unknown error'}`);
               throw error;
@@ -177,27 +189,40 @@ export class SurveyAnswerComponent implements OnInit {
   }
 
   initNextChallengers(challengersPool: Challenger[]): void {
-    const randomIndex1 = Math.floor(Math.random() * challengersPool.length);
-    this.challengerOne.set(challengersPool[randomIndex1]);
+    // Draw 2 different challengers, according to the weights of the pool (uniform draw without weights)
+    const weights = this.poolWeights[this.currentPoolIndex] ?? {};
+    const pair = drawPair(challengersPool, weights);
+    if (!pair) {
+      // Less than 2 different challengers left in the pool
+      this.onError(`Not enough media left in Pool ${this.currentPoolIndex + 1} to draw a match`);
+      this.challengerOne.set(undefined);
+      this.challengerTwo.set(undefined);
+      return;
+    }
+    if (pair.uniform && Object.keys(weights).length > 0) {
+      console.warn(`Less than 2 media with a weight above 0 in Pool ${this.currentPoolIndex + 1}: uniform draw`);
+    }
+
+    this.challengerOne.set(challengersPool[pair.first]);
+    this.challengerTwo.set(challengersPool[pair.second]);
 
     // Check whether challengers should only be presented once (tirage sans remise)
-    if (this.survey.uniqueChallengers && challengersPool.length > 0) {
-      challengersPool.splice(randomIndex1, 1);
+    if (this.survey.uniqueChallengers) {
+      // Remove the highest index first, so that the other index is still valid
+      for (const index of [pair.first, pair.second].sort((a, b) => b - a)) {
+        challengersPool.splice(index, 1);
+      }
     }
+  }
 
-    const randomIndex2 = Math.floor(Math.random() * challengersPool.length);
-    this.challengerTwo.set(challengersPool[randomIndex2]);
-
-    // Check that the 2 challengers are different (in case 2 images with the same ID exist in the pool)
-    while (this.challengerOne()?.id === this.challengerTwo()?.id) {
-      const randomIndex = Math.floor(Math.random() * challengersPool.length);
-      this.challengerTwo.set(challengersPool[randomIndex]);
+  /**
+   * Gets the draw weights of the media of a pool. Never fails: without weights, the draw is uniform.
+   */
+  getPoolWeights(pool: IChallengerPool): Observable<MediaWeights> {
+    if (pool.id === undefined) {
+      return of({});
     }
-
-    // Check whether challengers should only be presented once (tirage sans remise)
-    if (this.survey.uniqueChallengers && challengersPool.length > 0) {
-      challengersPool.splice(randomIndex2, 1);
-    }
+    return this.surveyService.getPoolWeights(this.survey.id, pool.id);
   }
 
   addWinner(winner: Challenger): void {
