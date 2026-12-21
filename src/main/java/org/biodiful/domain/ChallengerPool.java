@@ -48,6 +48,14 @@ public class ChallengerPool implements Serializable {
     @Column(name = "introduction_message")
     private String introductionMessage;
 
+    /**
+     * Optional URL to a JSON file on S3 giving a draw weight to each media of the pool.
+     * Format: { "mediaId": weight, ... } where mediaId is the media file name without extension.
+     * Example: https://my-bucket.s3.fr-par.scw.cloud/survey-1/pool-1/weights.json
+     */
+    @Column(name = "weights_url")
+    private String weightsURL;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(value = { "challengerPools" }, allowSetters = true)
     private Survey survey;
@@ -132,6 +140,19 @@ public class ChallengerPool implements Serializable {
         this.introductionMessage = introductionMessage;
     }
 
+    public String getWeightsURL() {
+        return this.weightsURL;
+    }
+
+    public ChallengerPool weightsURL(String weightsURL) {
+        this.setWeightsURL(weightsURL);
+        return this;
+    }
+
+    public void setWeightsURL(String weightsURL) {
+        this.weightsURL = weightsURL;
+    }
+
     public Survey getSurvey() {
         return this.survey;
     }
@@ -174,6 +195,7 @@ public class ChallengerPool implements Serializable {
             ", numberOfMatches=" + getNumberOfMatches() +
             ", matchesDescription='" + getMatchesDescription() + "'" +
             ", introductionMessage='" + getIntroductionMessage() + "'" +
+            ", weightsURL='" + getWeightsURL() + "'" +
             "}";
     }
 }

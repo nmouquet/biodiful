@@ -11,6 +11,15 @@
     "concurrencyFailure": "Un autre utilisateur a modifié ces données en même temps que vous. Vos changements n'ont pas été sauvegardés.",
     "validation": "Erreur de validation côté serveur.",
     "friendlyurlexists": "La valeure du champ Friendly URL doit etre unique. La campagne {{param0}} existe deja avec la meme Friendly URL {{param1}}.",
-    "generic": "An error has occurred. Please try again later"
+    "generic": "An error has occurred. Please try again later",
+    "weightsfile": {
+      "invalidurl": "L'URL du fichier de poids du pool {{param0}} n'est pas une URL de fichier S3 valide : {{param1}}. Format attendu : { \"image001\": 1, \"image002\": 0.5 }",
+      "notjson": "Le fichier de poids de la pool {{param0}} n'est pas un fichier JSON valide : erreur à la ligne {{param3}}, colonne {{param4}}. Vérifiez les virgules entre les médias, les guillemets doubles autour des identifiants des médias et les accolades. Fichier : {{param1}}",
+      "notanobject": "Le fichier de poids du pool {{param0}} doit contenir un objet JSON, par exemple { \"image001\": 1, \"image002\": 0.5 } : {{param1}}",
+      "emptymediaid": "Le fichier de poids du pool {{param0}} contient un identifiant de média vide : {{param1}}",
+      "duplicatemediaid": "Le fichier de poids du pool {{param0}} contient plusieurs fois le média {{param2}} : {{param1}}",
+      "notanumber": "Dans le fichier de poids du pool {{param0}}, le poids du média {{param2}} n'est pas un nombre : {{param1}}",
+      "toolarge": "Le fichier de poids du pool {{param0}} est trop volumineux (5 Mo maximum) : {{param1}}"
+    }
   }
 }

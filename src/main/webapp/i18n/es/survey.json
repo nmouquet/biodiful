@@ -35,7 +35,9 @@
         "noPoolsYet": "No pools added yet. Click \"Add Pool\" to create the first challenger pool.",
         "addPool": "Add Pool",
         "removePool": "Remove",
-        "introductionMessage": "Mensaje introductorio"
+        "introductionMessage": "Mensaje introductorio",
+        "weightsURL": "URL del archivo de pesos",
+        "weightsURLHelp": "Opcional. URL de un archivo JSON almacenado en S3 que da un peso de sorteo a cada medio del pool, por ejemplo { \"image001\": 1, \"image002\": 0.5, \"image003\": 0 }. Las claves son los nombres de los archivos de los medios sin extensión. La probabilidad de un medio es su peso dividido por la suma de los pesos del pool: un peso de 0 excluye el medio, un medio ausente del archivo tiene un peso de 1, y los valores están limitados entre 0 y 1. El archivo se lee cada vez que un participante abre la encuesta; si no se puede leer, los medios se sortean de manera uniforme."
       },
       "poolIntro": {
         "start": "Para empezar"

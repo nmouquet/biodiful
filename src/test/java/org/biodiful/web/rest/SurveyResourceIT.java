@@ -4,6 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.biodiful.domain.SurveyAsserts.*;
 import static org.biodiful.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.hamcrest.Matchers.hasItem;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -18,6 +24,7 @@ import org.biodiful.domain.enumeration.Language;
 import org.biodiful.repository.AnswerRepository;
 import org.biodiful.repository.SurveyRepository;
 import org.biodiful.security.AuthoritiesConstants;
+import org.biodiful.service.S3Service;
 import org.biodiful.service.dto.SurveyDTO;
 import org.biodiful.service.mapper.SurveyMapper;
 import org.junit.jupiter.api.AfterEach;
@@ -27,8 +34,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -95,6 +104,9 @@ class SurveyResourceIT {
 
     @Autowired
     private MockMvc restSurveyMockMvc;
+
+    @MockitoBean
+    private S3Service s3Service;
 
     private Survey survey;
 
@@ -836,5 +848,235 @@ class SurveyResourceIT {
 
         // Verify the survey no longer exists
         assertThat(surveyRepository.findById(survey.getId())).isEmpty();
+    }
+
+    private static final String WEIGHTS_URL = "https://test-bucket.s3.fr-par.scw.cloud/survey-1/pool-1/weights.json";
+
+    private SurveyDTO surveyWithWeightsURL(String weightsURL) {
+        survey.getChallengerPools().forEach(pool -> pool.setWeightsURL(weightsURL));
+        return surveyMapper.toDto(survey);
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void createSurveyWithValidWeightsFile() throws Exception {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{ \"image001\": 0.2, \"image002\": 0 }");
+        long databaseSizeBeforeCreate = getRepositoryCount();
+
+        var returnedSurveyDTO = om.readValue(
+            restSurveyMockMvc
+                .perform(
+                    post(ENTITY_API_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsBytes(surveyWithWeightsURL(" " + WEIGHTS_URL + " ")))
+                )
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.challengerPools[0].weightsURL").value(WEIGHTS_URL))
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            SurveyDTO.class
+        );
+
+        assertIncrementedRepositoryCount(databaseSizeBeforeCreate);
+        Survey persistedSurvey = getPersistedSurvey(surveyMapper.toEntity(returnedSurveyDTO));
+        assertThat(persistedSurvey.getChallengerPools()).singleElement().extracting("weightsURL").isEqualTo(WEIGHTS_URL);
+        insertedSurvey = persistedSurvey;
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void createSurveyWithBlankWeightsURLStoresNoWeightsFile() throws Exception {
+        var returnedSurveyDTO = om.readValue(
+            restSurveyMockMvc
+                .perform(
+                    post(ENTITY_API_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsBytes(surveyWithWeightsURL("  ")))
+                )
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            SurveyDTO.class
+        );
+
+        verify(s3Service, never()).readTextFile(anyString(), anyInt());
+        Survey persistedSurvey = getPersistedSurvey(surveyMapper.toEntity(returnedSurveyDTO));
+        assertThat(persistedSurvey.getChallengerPools()).singleElement().extracting("weightsURL").isNull();
+        insertedSurvey = persistedSurvey;
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void createSurveyWithMissingWeightsFileIsAccepted() throws Exception {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenThrow(NoSuchKeyException.builder().statusCode(404).build());
+
+        var returnedSurveyDTO = om.readValue(
+            restSurveyMockMvc
+                .perform(
+                    post(ENTITY_API_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsBytes(surveyWithWeightsURL(WEIGHTS_URL)))
+                )
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.challengerPools[0].weightsURL").value(WEIGHTS_URL))
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            SurveyDTO.class
+        );
+
+        insertedSurvey = getPersistedSurvey(surveyMapper.toEntity(returnedSurveyDTO));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void createSurveyWithInvalidWeightsFileIsRejected() throws Exception {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{ \"image001\": 0.2, \"image002\": \"high\" }");
+        long databaseSizeBeforeCreate = getRepositoryCount();
+
+        restSurveyMockMvc
+            .perform(
+                post(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(surveyWithWeightsURL(WEIGHTS_URL)))
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("error.weightsfile.notanumber"))
+            .andExpect(jsonPath("$.params.param0").value("1"))
+            .andExpect(jsonPath("$.params.param1").value(WEIGHTS_URL))
+            .andExpect(jsonPath("$.params.param2").value("image002"));
+
+        assertSameRepositoryCount(databaseSizeBeforeCreate);
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void createSurveyWithWeightsFileWithMissingCommaIsRejectedWithTheErrorLocation() throws Exception {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{\n  \"image001\": 1\n  \"image002\": 0\n}\n");
+
+        restSurveyMockMvc
+            .perform(
+                post(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(surveyWithWeightsURL(WEIGHTS_URL)))
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("error.weightsfile.notjson"))
+            .andExpect(jsonPath("$.params.param0").value("1"))
+            .andExpect(jsonPath("$.params.param1").value(WEIGHTS_URL))
+            .andExpect(jsonPath("$.params.param3").value("3"))
+            .andExpect(jsonPath("$.params.param4").value("3"));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void createSurveyWithWeightsFileWithCommaAfterTheLastMediaIsAccepted() throws Exception {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{\n  \"image001\": 1,\n  \"image002\": 0,\n}\n");
+
+        var returnedSurveyDTO = om.readValue(
+            restSurveyMockMvc
+                .perform(
+                    post(ENTITY_API_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsBytes(surveyWithWeightsURL(WEIGHTS_URL)))
+                )
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            SurveyDTO.class
+        );
+
+        insertedSurvey = getPersistedSurvey(surveyMapper.toEntity(returnedSurveyDTO));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void createSurveyWithWeightsFileWhichIsNotAnObjectIsRejected() throws Exception {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("[\"image001\"]");
+
+        restSurveyMockMvc
+            .perform(
+                post(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(surveyWithWeightsURL(WEIGHTS_URL)))
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("error.weightsfile.notanobject"))
+            .andExpect(jsonPath("$.params.param2").value(""));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void createSurveyWithInvalidWeightsURLIsRejected() throws Exception {
+        when(s3Service.readTextFile(eq("not-a-url"), anyInt())).thenThrow(new IllegalArgumentException("Invalid S3 URL"));
+        long databaseSizeBeforeCreate = getRepositoryCount();
+
+        restSurveyMockMvc
+            .perform(
+                post(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(surveyWithWeightsURL("not-a-url")))
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("error.weightsfile.invalidurl"))
+            .andExpect(jsonPath("$.params.param1").value("not-a-url"));
+
+        assertSameRepositoryCount(databaseSizeBeforeCreate);
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void updateSurveyWithInvalidWeightsFileIsRejected() throws Exception {
+        insertedSurvey = surveyRepository.saveAndFlush(survey);
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{ \"image001\": 1, \"image001\": 0 }");
+
+        Survey updatedSurvey = surveyRepository.findById(survey.getId()).orElseThrow();
+        em.detach(updatedSurvey);
+        updatedSurvey.getChallengerPools().forEach(pool -> pool.setWeightsURL(WEIGHTS_URL));
+        SurveyDTO surveyDTO = surveyMapper.toDto(updatedSurvey);
+
+        restSurveyMockMvc
+            .perform(
+                put(ENTITY_API_URL_ID, surveyDTO.getId()).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(surveyDTO))
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("error.weightsfile.duplicatemediaid"))
+            .andExpect(jsonPath("$.params.param2").value("image001"));
+
+        assertThat(getPersistedSurvey(survey).getChallengerPools()).singleElement().extracting("weightsURL").isNull();
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
+    void updateSurveyWithValidWeightsFile() throws Exception {
+        insertedSurvey = surveyRepository.saveAndFlush(survey);
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{ \"image001\": 1 }");
+
+        Survey updatedSurvey = surveyRepository.findById(survey.getId()).orElseThrow();
+        em.detach(updatedSurvey);
+        updatedSurvey.getChallengerPools().forEach(pool -> pool.setWeightsURL(WEIGHTS_URL));
+        SurveyDTO surveyDTO = surveyMapper.toDto(updatedSurvey);
+
+        restSurveyMockMvc
+            .perform(
+                put(ENTITY_API_URL_ID, surveyDTO.getId()).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(surveyDTO))
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.challengerPools[0].weightsURL").value(WEIGHTS_URL));
+
+        assertThat(getPersistedSurvey(survey).getChallengerPools()).singleElement().extracting("weightsURL").isEqualTo(WEIGHTS_URL);
     }
 }

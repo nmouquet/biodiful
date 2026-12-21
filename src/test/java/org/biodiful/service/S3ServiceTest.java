@@ -7,20 +7,27 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayInputStream;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
+import software.amazon.awssdk.core.ResponseInputStream;
+import software.amazon.awssdk.http.AbortableInputStream;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.model.S3Object;
 import software.amazon.awssdk.services.s3.paginators.ListObjectsV2Iterable;
@@ -290,5 +297,89 @@ class S3ServiceTest {
         // Then
         assertThat(imageUrls).hasSize(1);
         assertThat(imageUrls.get(0)).contains("my-space").contains("uploads/image.jpg").contains("X-Amz-Signature");
+    }
+
+    private static ResponseInputStream<GetObjectResponse> s3File(String content, Long announcedLength) {
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        GetObjectResponse response = GetObjectResponse.builder().contentLength(announcedLength).build();
+        return new ResponseInputStream<>(response, AbortableInputStream.create(new ByteArrayInputStream(bytes)));
+    }
+
+    @Test
+    void shouldReadTextFileFromS3() {
+        // Given
+        String fileUrl = "https://test-bucket.s3.fr-par.scw.cloud/survey-1/pool-1/weights.json";
+        String content = "{ \"image001\": 1, \"éèà\": 0.5 }";
+        when(s3Client.getObject(any(GetObjectRequest.class))).thenReturn(
+            s3File(content, (long) content.getBytes(StandardCharsets.UTF_8).length)
+        );
+
+        // When
+        String result = s3Service.readTextFile(fileUrl, 1024);
+
+        // Then
+        assertThat(result).isEqualTo(content);
+        ArgumentCaptor<GetObjectRequest> requestCaptor = ArgumentCaptor.forClass(GetObjectRequest.class);
+        org.mockito.Mockito.verify(s3Client).getObject(requestCaptor.capture());
+        assertThat(requestCaptor.getValue().bucket()).isEqualTo("test-bucket");
+        assertThat(requestCaptor.getValue().key()).isEqualTo("survey-1/pool-1/weights.json");
+    }
+
+    @Test
+    void shouldRejectFileLargerThanMaxSizeFromAnnouncedLength() {
+        // Given
+        String fileUrl = "https://test-bucket.s3.fr-par.scw.cloud/folder/weights.json";
+        when(s3Client.getObject(any(GetObjectRequest.class))).thenReturn(s3File("{}", 2048L));
+
+        // When/Then
+        assertThatThrownBy(() -> s3Service.readTextFile(fileUrl, 1024)).isInstanceOf(S3Service.FileTooLargeException.class);
+    }
+
+    @Test
+    void shouldRejectFileLargerThanMaxSizeWithoutAnnouncedLength() {
+        // Given
+        String fileUrl = "https://test-bucket.s3.fr-par.scw.cloud/folder/weights.json";
+        when(s3Client.getObject(any(GetObjectRequest.class))).thenReturn(s3File("0123456789A", null));
+
+        // When/Then
+        assertThatThrownBy(() -> s3Service.readTextFile(fileUrl, 10)).isInstanceOf(S3Service.FileTooLargeException.class);
+    }
+
+    @Test
+    void shouldReadFileOfExactlyMaxSize() {
+        // Given
+        String fileUrl = "https://test-bucket.s3.fr-par.scw.cloud/folder/weights.json";
+        when(s3Client.getObject(any(GetObjectRequest.class))).thenReturn(s3File("0123456789", 10L));
+
+        // When/Then
+        assertThat(s3Service.readTextFile(fileUrl, 10)).isEqualTo("0123456789");
+    }
+
+    @Test
+    void shouldRejectFolderUrlWhenReadingFile() {
+        assertThatThrownBy(() -> s3Service.readTextFile("https://test-bucket.s3.fr-par.scw.cloud/folder/", 1024)).isInstanceOf(
+            IllegalArgumentException.class
+        );
+        assertThatThrownBy(() -> s3Service.readTextFile("https://test-bucket.s3.fr-par.scw.cloud/", 1024)).isInstanceOf(
+            IllegalArgumentException.class
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidUrlWhenReadingFile() {
+        assertThatThrownBy(() -> s3Service.readTextFile("not-a-valid-url", 1024)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> s3Service.readTextFile("https://example.com/weights.json", 1024)).isInstanceOf(
+            IllegalArgumentException.class
+        );
+    }
+
+    @Test
+    void shouldPropagateS3ExceptionWhenFileIsMissing() {
+        // Given
+        String fileUrl = "https://test-bucket.s3.fr-par.scw.cloud/folder/weights.json";
+        when(s3Client.getObject(any(GetObjectRequest.class))).thenThrow(NoSuchKeyException.builder().statusCode(404).build());
+
+        // When/Then
+        assertThatThrownBy(() -> s3Service.readTextFile(fileUrl, 1024)).isInstanceOf(S3Exception.class);
     }
 }

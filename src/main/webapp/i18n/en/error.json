@@ -10,6 +10,15 @@
     },
     "concurrencyFailure": "Another user modified this data at the same time as you. Your changes were rejected.",
     "validation": "Validation error on the server.",
-    "friendlyurlexists": "La valeure du champ Friendly URL doit etre unique. La campagne {{param0}} existe deja avec la meme Friendly URL {{param1}}."
+    "friendlyurlexists": "La valeure du champ Friendly URL doit etre unique. La campagne {{param0}} existe deja avec la meme Friendly URL {{param1}}.",
+    "weightsfile": {
+      "invalidurl": "The weights file URL of pool {{param0}} is not a valid S3 file URL: {{param1}}. Expected format: { \"image001\": 1, \"image002\": 0.5 }",
+      "notjson": "The weights file of pool {{param0}} is not a valid JSON file: error at line {{param3}}, column {{param4}}. Check the commas between the media, the double quotes around the media IDs and the braces. File: {{param1}}",
+      "notanobject": "The weights file of pool {{param0}} must contain a JSON object, e.g. { \"image001\": 1, \"image002\": 0.5 }: {{param1}}",
+      "emptymediaid": "The weights file of pool {{param0}} contains an empty media ID: {{param1}}",
+      "duplicatemediaid": "The weights file of pool {{param0}} contains the media {{param2}} several times: {{param1}}",
+      "notanumber": "In the weights file of pool {{param0}}, the weight of the media {{param2}} is not a number: {{param1}}",
+      "toolarge": "The weights file of pool {{param0}} is too large (5 MB maximum): {{param1}}"
+    }
   }
 }

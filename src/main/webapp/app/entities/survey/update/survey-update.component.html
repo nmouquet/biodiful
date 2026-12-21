@@ -195,6 +195,29 @@
                   }
                 </div>
 
+                <!-- Weights File URL -->
+                <div class="mb-3">
+                  <label
+                    class="form-label"
+                    [attr.for]="'field_weightsURL_' + poolIndex"
+                    jhiTranslate="biodifulApp.survey.challengersPools.weightsURL"
+                  >
+                    Weights File URL
+                  </label>
+                  <div class="alert alert-info" role="alert" jhiTranslate="biodifulApp.survey.challengersPools.weightsURLHelp">
+                    Optional. URL of a JSON file stored on S3 giving a draw weight to each media of the pool.
+                  </div>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [attr.name]="'weightsURL_' + poolIndex"
+                    [attr.id]="'field_weightsURL_' + poolIndex"
+                    [attr.data-cy]="'weightsURL-' + poolIndex"
+                    formControlName="weightsURL"
+                    placeholder="https://my-bucket.s3.fr-par.scw.cloud/survey-1/pool-1/weights.json"
+                  />
+                </div>
+
                 <!-- Number of Matches -->
                 @let numberOfMatchesRef = poolFormGroup.get('numberOfMatches')!;
                 <div class="mb-3" ngbTooltip="Nombre de matches à effectuer pour cette Pool d'images">

@@ -6,6 +6,8 @@ export interface IChallengerPool {
   numberOfMatches?: number;
   matchesDescription?: string;
   introductionMessage?: string;
+  /** Optional URL to a JSON file on S3 giving a draw weight to each media of the pool: { "mediaId": weight } */
+  weightsURL?: string | null;
   surveyId?: number | null;
 }
 

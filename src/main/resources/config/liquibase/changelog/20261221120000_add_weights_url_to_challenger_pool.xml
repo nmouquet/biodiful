@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Add weights_url column to challenger_pool table.
+        Optional URL of a JSON file stored on S3 giving a draw weight to each media of the pool.
+        Existing pools have no weights file and keep the uniform draw.
+    -->
+    <changeSet id="20261221120000-1" author="biodiful">
+        <addColumn tableName="challenger_pool">
+            <column name="weights_url" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

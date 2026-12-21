@@ -10,10 +10,14 @@ import java.util.Objects;
 import java.util.Optional;
 import org.biodiful.repository.SurveyRepository;
 import org.biodiful.security.AuthoritiesConstants;
+import org.biodiful.service.MediaWeightsService;
+import org.biodiful.service.MediaWeightsService.InvalidMediaWeightsException;
 import org.biodiful.service.SurveyService;
+import org.biodiful.service.dto.ChallengerPoolDTO;
 import org.biodiful.service.dto.SurveyDTO;
 import org.biodiful.web.rest.errors.BadRequestAlertException;
 import org.biodiful.web.rest.errors.FriendlyURLExistsException;
+import org.biodiful.web.rest.errors.InvalidWeightsFileException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,9 +50,12 @@ public class SurveyResource {
 
     private final SurveyRepository surveyRepository;
 
-    public SurveyResource(SurveyService surveyService, SurveyRepository surveyRepository) {
+    private final MediaWeightsService mediaWeightsService;
+
+    public SurveyResource(SurveyService surveyService, SurveyRepository surveyRepository, MediaWeightsService mediaWeightsService) {
         this.surveyService = surveyService;
         this.surveyRepository = surveyRepository;
+        this.mediaWeightsService = mediaWeightsService;
     }
 
     /**
@@ -73,6 +80,8 @@ public class SurveyResource {
                 throw new FriendlyURLExistsException(sameURL.getSurveyName(), sameURL.getFriendlyURL());
             }
         }
+
+        checkWeightsFiles(surveyDTO);
 
         surveyDTO = surveyService.save(surveyDTO);
         return ResponseEntity.created(new URI("/api/surveys/" + surveyDTO.getId()))
@@ -120,6 +129,8 @@ public class SurveyResource {
             }
         }
 
+        checkWeightsFiles(surveyDTO);
+
         surveyDTO = surveyService.update(surveyDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, surveyDTO.getId().toString()))
@@ -154,6 +165,8 @@ public class SurveyResource {
         if (!surveyRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+
+        checkWeightsFiles(surveyDTO);
 
         Optional<SurveyDTO> result = surveyService.partialUpdate(surveyDTO);
 
@@ -233,5 +246,41 @@ public class SurveyResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * Checks the weights file of each pool of the survey. A blank weights URL is considered as no weights file.
+     *
+     * @param surveyDTO the survey to check
+     * @throws InvalidWeightsFileException if the URL of a weights file is invalid or if a weights file is invalid
+     */
+    private void checkWeightsFiles(SurveyDTO surveyDTO) {
+        if (surveyDTO.getChallengerPools() == null) {
+            return;
+        }
+        for (ChallengerPoolDTO pool : surveyDTO.getChallengerPools()) {
+            String weightsUrl = pool.getWeightsURL() == null ? null : pool.getWeightsURL().strip();
+            if (weightsUrl == null || weightsUrl.isEmpty()) {
+                pool.setWeightsURL(null);
+                continue;
+            }
+            pool.setWeightsURL(weightsUrl);
+            try {
+                mediaWeightsService.validateWeightsFile(weightsUrl);
+            } catch (IllegalArgumentException e) {
+                LOG.debug("Invalid weights file URL for pool {}: {}", pool.getPoolOrder(), e.getMessage());
+                throw new InvalidWeightsFileException(InvalidWeightsFileException.INVALID_URL, pool.getPoolOrder(), weightsUrl, null);
+            } catch (InvalidMediaWeightsException e) {
+                LOG.debug("Invalid weights file for pool {}: {}", pool.getPoolOrder(), e.getMessage());
+                throw new InvalidWeightsFileException(
+                    e.getReason().name().toLowerCase().replace("_", ""),
+                    pool.getPoolOrder(),
+                    weightsUrl,
+                    e.getMediaId(),
+                    e.getLine(),
+                    e.getColumn()
+                );
+            }
+        }
     }
 }

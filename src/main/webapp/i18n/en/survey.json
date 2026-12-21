@@ -35,7 +35,9 @@
         "noPoolsYet": "No pools added yet. Click \"Add Pool\" to create the first challenger pool.",
         "addPool": "Add Pool",
         "removePool": "Remove",
-        "introductionMessage": "Introduction Message"
+        "introductionMessage": "Introduction Message",
+        "weightsURL": "Weights File URL",
+        "weightsURLHelp": "Optional. URL of a JSON file stored on S3 giving a draw weight to each media of the pool, e.g. { \"image001\": 1, \"image002\": 0.5, \"image003\": 0 }. The keys are the media file names without extension. The probability of a media is its weight divided by the sum of the weights of the pool: a weight of 0 excludes the media, a media missing from the file has a weight of 1, and values are bounded between 0 and 1. The file is read each time a participant opens the survey; if it cannot be read, the media are drawn uniformly."
       },
       "poolIntro": {
         "start": "Start"

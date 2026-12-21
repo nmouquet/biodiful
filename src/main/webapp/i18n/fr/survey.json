@@ -35,7 +35,9 @@
         "noPoolsYet": "No pools added yet. Click \"Add Pool\" to create the first challenger pool.",
         "addPool": "Add Pool",
         "removePool": "Remove",
-        "introductionMessage": "Message d'introduction"
+        "introductionMessage": "Message d'introduction",
+        "weightsURL": "URL du fichier de poids",
+        "weightsURLHelp": "Optionnel. URL d'un fichier JSON stocké sur S3 donnant un poids de tirage à chaque média du pool, par exemple { \"image001\": 1, \"image002\": 0.5, \"image003\": 0 }. Les clés sont les noms des fichiers des médias sans extension. La probabilité d'un média est son poids divisé par la somme des poids de la pool : un poids de 0 exclut le média, un média absent du fichier a un poids de 1, et les valeurs sont bornées entre 0 et 1. Le fichier est lu à chaque fois qu'un participant ouvre le questionnaire ; s'il ne peut pas être lu, les médias sont tirés uniformément."
       },
       "poolIntro": {
         "start": "Commencer"

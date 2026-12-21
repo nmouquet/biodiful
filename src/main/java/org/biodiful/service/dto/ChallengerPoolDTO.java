@@ -32,6 +32,12 @@ public class ChallengerPoolDTO implements Serializable {
     @Lob
     private String introductionMessage;
 
+    /**
+     * Optional URL to a JSON file on S3 giving a draw weight to each media of the pool.
+     * Format: { "mediaId": weight, ... }
+     */
+    private String weightsURL;
+
     private Long surveyId;
 
     public Long getId() {
@@ -82,6 +88,14 @@ public class ChallengerPoolDTO implements Serializable {
         this.introductionMessage = introductionMessage;
     }
 
+    public String getWeightsURL() {
+        return weightsURL;
+    }
+
+    public void setWeightsURL(String weightsURL) {
+        this.weightsURL = weightsURL;
+    }
+
     public Long getSurveyId() {
         return surveyId;
     }
@@ -121,6 +135,7 @@ public class ChallengerPoolDTO implements Serializable {
             ", numberOfMatches=" + getNumberOfMatches() +
             ", matchesDescription='" + getMatchesDescription() + "'" +
             ", introductionMessage='" + getIntroductionMessage() + "'" +
+            ", weightsURL='" + getWeightsURL() + "'" +
             ", surveyId=" + getSurveyId() +
             "}";
     }
