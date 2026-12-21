@@ -1,6 +1,7 @@
 package org.biodiful.repository;
 
 import java.util.List;
+import java.util.Optional;
 import org.biodiful.domain.ChallengerPool;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.stereotype.Repository;
@@ -15,4 +16,6 @@ public interface ChallengerPoolRepository extends JpaRepository<ChallengerPool, 
     List<ChallengerPool> findBySurveyIdOrderByPoolOrder(long surveyId);
 
     void deleteBySurveyId(Long surveyId);
+
+    Optional<ChallengerPool> findByIdAndSurveyId(Long id, Long surveyId);
 }

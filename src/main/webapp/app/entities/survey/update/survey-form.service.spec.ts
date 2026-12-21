@@ -117,11 +117,12 @@ describe('Survey Form Service', () => {
             numberOfMatches: expect.any(Object),
             matchesDescription: expect.any(Object),
             introductionMessage: expect.any(Object),
+            weightsURL: expect.any(Object),
           }),
         );
       });
 
-      it('should populate form with pool data including introductionMessage', () => {
+      it('should populate form with pool data including introductionMessage and weightsURL', () => {
         const poolData = {
           id: 1,
           poolOrder: 1,
@@ -129,6 +130,7 @@ describe('Survey Form Service', () => {
           numberOfMatches: 10,
           matchesDescription: 'Test description',
           introductionMessage: 'Welcome to pool 1',
+          weightsURL: 'https://test.s3.amazonaws.com/pool-1/weights.json',
         };
 
         const poolFormGroup = service.createChallengerPoolFormGroup(poolData);
@@ -148,6 +150,43 @@ describe('Survey Form Service', () => {
         const poolFormGroup = service.createChallengerPoolFormGroup(poolData);
 
         expect(poolFormGroup.value.introductionMessage).toBeNull();
+      });
+
+      it('should handle undefined weightsURL as an optional field', () => {
+        const poolData = {
+          id: 1,
+          poolOrder: 1,
+          challengersURL: 'https://test.s3.amazonaws.com/pool-1/',
+          numberOfMatches: 10,
+          matchesDescription: 'Test description',
+        };
+
+        const poolFormGroup = service.createChallengerPoolFormGroup(poolData);
+
+        expect(poolFormGroup.value.weightsURL).toBeNull();
+        expect(poolFormGroup.controls.weightsURL.valid).toBe(true);
+        expect(poolFormGroup.valid).toBe(true);
+      });
+
+      it('should return the weightsURL of the pools in getSurvey', () => {
+        const weightsURL = 'https://test.s3.amazonaws.com/pool-1/weights.json';
+        const formGroup = service.createSurveyFormGroup({
+          id: 1,
+          challengerPools: [
+            {
+              id: 1,
+              poolOrder: 1,
+              challengersURL: 'https://test.s3.amazonaws.com/pool-1/',
+              numberOfMatches: 10,
+              matchesDescription: 'Test description',
+              weightsURL,
+            },
+          ],
+        });
+
+        const survey = service.getSurvey(formGroup);
+
+        expect(survey.challengerPools?.[0].weightsURL).toBe(weightsURL);
       });
     });
   });

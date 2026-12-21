@@ -18,7 +18,8 @@ public class ChallengerPoolTestSamples {
             .challengersURL("https://test-bucket.s3.us-east-1.amazonaws.com/survey-1/pool-1/")
             .numberOfMatches(1)
             .matchesDescription("matchesDescription1")
-            .introductionMessage("introductionMessage1");
+            .introductionMessage("introductionMessage1")
+            .weightsURL("https://test-bucket.s3.us-east-1.amazonaws.com/survey-1/pool-1/weights.json");
     }
 
     public static ChallengerPool getChallengerPoolSample2() {
@@ -28,7 +29,8 @@ public class ChallengerPoolTestSamples {
             .challengersURL("https://test-bucket.s3.us-east-1.amazonaws.com/survey-1/pool-2/")
             .numberOfMatches(2)
             .matchesDescription("matchesDescription2")
-            .introductionMessage("introductionMessage2");
+            .introductionMessage("introductionMessage2")
+            .weightsURL("https://test-bucket.s3.us-east-1.amazonaws.com/survey-1/pool-2/weights.json");
     }
 
     public static ChallengerPool getChallengerPoolRandomSampleGenerator() {
@@ -38,6 +40,7 @@ public class ChallengerPoolTestSamples {
             .challengersURL(UUID.randomUUID().toString())
             .numberOfMatches(intCount.incrementAndGet())
             .matchesDescription(UUID.randomUUID().toString())
-            .introductionMessage(UUID.randomUUID().toString());
+            .introductionMessage(UUID.randomUUID().toString())
+            .weightsURL(UUID.randomUUID().toString());
     }
 }

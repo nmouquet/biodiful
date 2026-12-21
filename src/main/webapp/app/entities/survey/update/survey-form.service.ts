@@ -24,6 +24,7 @@ type ChallengerPoolFormGroupContent = {
   numberOfMatches: FormControl<number | null>;
   matchesDescription: FormControl<string | null>;
   introductionMessage: FormControl<string | null>;
+  weightsURL: FormControl<string | null>;
 };
 
 type SurveyFormGroupContent = {
@@ -107,6 +108,7 @@ export class SurveyFormService {
         validators: [Validators.required],
       }),
       introductionMessage: new FormControl(pool?.introductionMessage ?? null),
+      weightsURL: new FormControl(pool?.weightsURL ?? null),
     });
   }
 

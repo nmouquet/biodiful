@@ -1,8 +1,11 @@
 package org.biodiful.service;
 
 import jakarta.annotation.PreDestroy;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -14,8 +17,10 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.model.S3Object;
@@ -96,6 +101,54 @@ public class S3Service {
         } catch (S3Exception e) {
             LOG.error("Error listing S3 objects in bucket {} with prefix {}: {}", folderInfo.bucketName, folderInfo.prefix, e.getMessage());
             throw new RuntimeException("Failed to list media files from S3: " + e.awsErrorDetails().errorMessage(), e);
+        }
+    }
+
+    /**
+     * Reads a text file (UTF-8) from S3 given its URL.
+     * The file is always read from S3: no cache is used, so the latest version of the file is returned.
+     *
+     * @param fileUrl the S3 file URL (e.g., https://bucket-name.s3.region.provider/folder/file.json)
+     * @param maxSize the maximum accepted size of the file, in bytes
+     * @return the content of the file
+     * @throws IllegalArgumentException if the file URL is invalid
+     * @throws FileTooLargeException if the file is larger than {@code maxSize}
+     * @throws software.amazon.awssdk.core.exception.SdkException if the file cannot be read from S3 (missing, forbidden, network...)
+     */
+    public String readTextFile(String fileUrl, int maxSize) {
+        LOG.debug("Reading file from S3: {}", fileUrl);
+
+        S3FolderInfo fileInfo = parseS3FolderUrl(fileUrl);
+        if (fileInfo.prefix.isEmpty() || fileInfo.prefix.endsWith("/")) {
+            throw new IllegalArgumentException("S3 URL does not point to a file: " + fileUrl);
+        }
+
+        GetObjectRequest getObjectRequest = GetObjectRequest.builder().bucket(fileInfo.bucketName).key(fileInfo.prefix).build();
+        try (ResponseInputStream<GetObjectResponse> content = s3Client.getObject(getObjectRequest)) {
+            Long contentLength = content.response().contentLength();
+            if (contentLength != null && contentLength > maxSize) {
+                throw new FileTooLargeException(fileUrl, maxSize);
+            }
+            // Do not trust the announced length only: never read more than maxSize + 1 bytes
+            byte[] bytes = content.readNBytes(maxSize + 1);
+            if (bytes.length > maxSize) {
+                throw new FileTooLargeException(fileUrl, maxSize);
+            }
+            return new String(bytes, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to read file from S3: " + fileUrl, e);
+        }
+    }
+
+    /**
+     * Thrown when a file read from S3 is larger than the accepted size.
+     */
+    public static class FileTooLargeException extends RuntimeException {
+
+        private static final long serialVersionUID = 1L;
+
+        public FileTooLargeException(String fileUrl, int maxSize) {
+            super("File " + fileUrl + " is larger than " + maxSize + " bytes");
         }
     }
 

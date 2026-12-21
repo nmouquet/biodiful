@@ -26,6 +26,7 @@ export const sampleWithFullData: IChallengerPool = {
   numberOfMatches: 20,
   matchesDescription: 'Full pool description with all fields',
   introductionMessage: 'Complete introduction message with HTML',
+  weightsURL: 'https://test-bucket.s3.us-east-1.amazonaws.com/pool-3/weights.json',
   surveyId: 200,
 };
 
