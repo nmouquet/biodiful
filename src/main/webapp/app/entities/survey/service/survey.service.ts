@@ -1,11 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, of } from 'rxjs';
 
 import { isPresent } from 'app/core/util/operators';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { createRequestOption } from 'app/core/request/request-util';
 import { ISurvey, NewSurvey } from '../survey.model';
+import { MediaWeights } from 'app/entities/challenger-pool/challenger-pool.model';
 
 export type PartialUpdateSurvey = Partial<ISurvey> & Pick<ISurvey, 'id'>;
 
@@ -50,6 +51,16 @@ export class SurveyService {
 
   getSurveyJudgesCount(id: number): Observable<number> {
     return this.http.get<number>(`${this.resourceUrl}/${id}/judges-count`);
+  }
+
+  /**
+   * Gets the draw weights of the media of a pool, read from its weights file at each call.
+   * Never fails: if the weights cannot be retrieved, no weights are returned, so that all the media have the same weight.
+   */
+  getPoolWeights(surveyId: number, poolId: number): Observable<MediaWeights> {
+    return this.http
+      .get<MediaWeights>(`${this.resourceUrl}/${surveyId}/pools/${poolId}/weights`)
+      .pipe(catchError(() => of<MediaWeights>({})));
   }
 
   getSurveyIdentifier(survey: Pick<ISurvey, 'id'>): number {

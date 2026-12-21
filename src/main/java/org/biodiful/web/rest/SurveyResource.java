@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import org.biodiful.repository.SurveyRepository;
@@ -23,6 +24,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
@@ -230,6 +232,28 @@ public class SurveyResource {
     public ResponseEntity<Long> getSurveyJudgesCount(@PathVariable Long id) {
         LOG.debug("REST request to get the number of jusges that have answered the Survey : {}", id);
         return ResponseEntity.ok().body(surveyService.countJudgesForSurvey(id));
+    }
+
+    /**
+     * {@code GET  /surveys/:surveyId/pools/:poolId/weights} : get the draw weights of the media of a pool.
+     * <p>
+     * The weights file of the pool is read each time, and the response must not be cached, so that an update of the file
+     * is taken into account from the next participant.
+     *
+     * @param surveyId the ID of the survey
+     * @param poolId the ID of the pool
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the weights by media ID in body
+     * ({@code {}} if the pool has no weights file or if it cannot be read or is invalid: all media then have the same weight),
+     * or with status {@code 404 (Not Found)} if the pool does not exist in this survey.
+     */
+    @GetMapping("/{surveyId}/pools/{poolId}/weights")
+    @PermitAll
+    public ResponseEntity<Map<String, Double>> getPoolWeights(@PathVariable Long surveyId, @PathVariable Long poolId) {
+        LOG.debug("REST request to get the media weights of pool {} of survey {}", poolId, surveyId);
+        return mediaWeightsService
+            .findPoolWeights(surveyId, poolId)
+            .map(weights -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(weights))
+            .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**

@@ -1079,4 +1079,102 @@ class SurveyResourceIT {
 
         assertThat(getPersistedSurvey(survey).getChallengerPools()).singleElement().extracting("weightsURL").isEqualTo(WEIGHTS_URL);
     }
+
+    private static final String POOL_WEIGHTS_API_URL = ENTITY_API_URL + "/{surveyId}/pools/{poolId}/weights";
+
+    private Long insertSurveyWithWeightsURL(String weightsURL) {
+        survey.getChallengerPools().forEach(pool -> pool.setWeightsURL(weightsURL));
+        insertedSurvey = surveyRepository.saveAndFlush(survey);
+        return survey.getChallengerPools().iterator().next().getId();
+    }
+
+    @Test
+    @Transactional
+    @WithUnauthenticatedMockUser
+    void getPoolWeights() throws Exception {
+        Long poolId = insertSurveyWithWeightsURL(WEIGHTS_URL);
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{ \"image001\": 0.2, \"image002\": 0, \"image003\": 3, }");
+
+        restSurveyMockMvc
+            .perform(get(POOL_WEIGHTS_API_URL, survey.getId(), poolId))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(jsonPath("$.length()").value(3))
+            .andExpect(jsonPath("$.image001").value(0.2))
+            .andExpect(jsonPath("$.image002").value(0.0))
+            .andExpect(jsonPath("$.image003").value(1.0));
+    }
+
+    @Test
+    @Transactional
+    @WithUnauthenticatedMockUser
+    void getPoolWeightsReadsTheFileAtEachRequest() throws Exception {
+        Long poolId = insertSurveyWithWeightsURL(WEIGHTS_URL);
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{ \"image001\": 1 }", "{ \"image001\": 0 }");
+
+        restSurveyMockMvc.perform(get(POOL_WEIGHTS_API_URL, survey.getId(), poolId)).andExpect(jsonPath("$.image001").value(1.0));
+        restSurveyMockMvc.perform(get(POOL_WEIGHTS_API_URL, survey.getId(), poolId)).andExpect(jsonPath("$.image001").value(0.0));
+    }
+
+    @Test
+    @Transactional
+    @WithUnauthenticatedMockUser
+    void getPoolWeightsWithoutWeightsFile() throws Exception {
+        Long poolId = insertSurveyWithWeightsURL(null);
+
+        restSurveyMockMvc
+            .perform(get(POOL_WEIGHTS_API_URL, survey.getId(), poolId))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(content().json("{}"));
+
+        verify(s3Service, never()).readTextFile(anyString(), anyInt());
+    }
+
+    @Test
+    @Transactional
+    @WithUnauthenticatedMockUser
+    void getPoolWeightsWithInvalidWeightsFile() throws Exception {
+        Long poolId = insertSurveyWithWeightsURL(WEIGHTS_URL);
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("[\"image001\"]");
+
+        restSurveyMockMvc
+            .perform(get(POOL_WEIGHTS_API_URL, survey.getId(), poolId))
+            .andExpect(status().isOk())
+            .andExpect(content().json("{}"));
+    }
+
+    @Test
+    @Transactional
+    @WithUnauthenticatedMockUser
+    void getPoolWeightsWithUnreadableWeightsFile() throws Exception {
+        Long poolId = insertSurveyWithWeightsURL(WEIGHTS_URL);
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenThrow(NoSuchKeyException.builder().statusCode(404).build());
+
+        restSurveyMockMvc
+            .perform(get(POOL_WEIGHTS_API_URL, survey.getId(), poolId))
+            .andExpect(status().isOk())
+            .andExpect(content().json("{}"));
+    }
+
+    @Test
+    @Transactional
+    @WithUnauthenticatedMockUser
+    void getPoolWeightsOfAPoolOfAnotherSurvey() throws Exception {
+        Long poolId = insertSurveyWithWeightsURL(WEIGHTS_URL);
+
+        restSurveyMockMvc.perform(get(POOL_WEIGHTS_API_URL, survey.getId() + 1, poolId)).andExpect(status().isNotFound());
+
+        verify(s3Service, never()).readTextFile(anyString(), anyInt());
+    }
+
+    @Test
+    @Transactional
+    @WithUnauthenticatedMockUser
+    void getPoolWeightsOfAnUnknownPool() throws Exception {
+        insertSurveyWithWeightsURL(WEIGHTS_URL);
+
+        restSurveyMockMvc.perform(get(POOL_WEIGHTS_API_URL, survey.getId(), Long.MAX_VALUE)).andExpect(status().isNotFound());
+    }
 }

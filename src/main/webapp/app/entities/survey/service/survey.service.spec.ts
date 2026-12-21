@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 
 import { ISurvey } from '../survey.model';
+import { MediaWeights } from 'app/entities/challenger-pool/challenger-pool.model';
 import { sampleWithFullData, sampleWithNewData, sampleWithPartialData, sampleWithRequiredData } from '../survey.test-samples';
 
 import { SurveyService } from './survey.service';
@@ -94,6 +95,42 @@ describe('Survey Service', () => {
       const req = httpMock.expectOne({ method: 'DELETE' });
       req.flush({ status: 200 });
       expect(expectedResult).toBe(expected);
+    });
+
+    describe('getPoolWeights', () => {
+      it('should return the weights of the media of the pool', () => {
+        let weights: MediaWeights | undefined;
+
+        service.getPoolWeights(12, 34).subscribe(result => {
+          weights = result;
+        });
+
+        const req = httpMock.expectOne({ method: 'GET', url: 'api/surveys/12/pools/34/weights' });
+        req.flush({ image001: 0.2, image002: 0 });
+        expect(weights).toEqual({ image001: 0.2, image002: 0 });
+      });
+
+      it('should return no weights when the pool is not found', () => {
+        let weights: MediaWeights | undefined;
+
+        service.getPoolWeights(12, 34).subscribe(result => {
+          weights = result;
+        });
+
+        httpMock.expectOne({ method: 'GET' }).flush('Not found', { status: 404, statusText: 'Not Found' });
+        expect(weights).toEqual({});
+      });
+
+      it('should return no weights when the server cannot be reached', () => {
+        let weights: MediaWeights | undefined;
+
+        service.getPoolWeights(12, 34).subscribe(result => {
+          weights = result;
+        });
+
+        httpMock.expectOne({ method: 'GET' }).error(new ProgressEvent('network error'));
+        expect(weights).toEqual({});
+      });
     });
 
     describe('addSurveyToCollectionIfMissing', () => {

@@ -4,6 +4,8 @@ import java.io.UncheckedIOException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
+import org.biodiful.repository.ChallengerPoolRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -43,8 +45,53 @@ public class MediaWeightsService {
 
     private final S3Service s3Service;
 
-    public MediaWeightsService(S3Service s3Service) {
+    private final ChallengerPoolRepository challengerPoolRepository;
+
+    public MediaWeightsService(S3Service s3Service, ChallengerPoolRepository challengerPoolRepository) {
         this.s3Service = s3Service;
+        this.challengerPoolRepository = challengerPoolRepository;
+    }
+
+    /**
+     * Gets the weights of the media of a pool, read from its weights file.
+     * <p>
+     * The file is read each time: an update of the file is taken into account from the next call.
+     * The database is not used while the file is read from S3.
+     *
+     * @param surveyId the ID of the survey of the pool
+     * @param poolId the ID of the pool
+     * @return the weights by media ID (see {@link #loadWeights(String)}), or empty if the pool does not exist in this survey
+     */
+    public Optional<Map<String, Double>> findPoolWeights(Long surveyId, Long poolId) {
+        LOG.debug("Request to get the media weights of pool {} of survey {}", poolId, surveyId);
+        return challengerPoolRepository.findByIdAndSurveyId(poolId, surveyId).map(pool -> loadWeights(pool.getWeightsURL()));
+    }
+
+    /**
+     * Reads the weights of the media from a weights file.
+     * <p>
+     * Never fails: if there is no weights file, or if it cannot be read or is invalid, no weights are returned,
+     * so that all the media get the same weight (uniform draw).
+     *
+     * @param weightsUrl the S3 URL of the weights file, may be null
+     * @return the weights by media ID, empty if there is no weights file or if it cannot be read or is invalid
+     */
+    public Map<String, Double> loadWeights(String weightsUrl) {
+        if (weightsUrl == null || weightsUrl.isBlank()) {
+            return Map.of();
+        }
+        try {
+            return parse(s3Service.readTextFile(weightsUrl, MAX_FILE_SIZE));
+        } catch (InvalidMediaWeightsException | S3Service.FileTooLargeException e) {
+            LOG.warn("Weights file {} is invalid, the uniform draw is used: {}", weightsUrl, e.getMessage());
+        } catch (IllegalArgumentException e) {
+            LOG.warn("Weights file URL {} is invalid, the uniform draw is used: {}", weightsUrl, e.getMessage());
+        } catch (SdkException | UncheckedIOException e) {
+            LOG.warn("Weights file {} cannot be read, the uniform draw is used: {}", weightsUrl, e.getMessage());
+        } catch (RuntimeException e) {
+            LOG.error("Unexpected error while reading weights file {}, the uniform draw is used", weightsUrl, e);
+        }
+        return Map.of();
     }
 
     /**

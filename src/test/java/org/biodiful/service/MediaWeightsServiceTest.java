@@ -4,12 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Map;
+import java.util.Optional;
+import org.biodiful.domain.ChallengerPool;
+import org.biodiful.repository.ChallengerPoolRepository;
 import org.biodiful.service.MediaWeightsService.InvalidMediaWeightsException;
 import org.biodiful.service.MediaWeightsService.InvalidMediaWeightsException.Reason;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,11 +37,14 @@ class MediaWeightsServiceTest {
     @Mock
     private S3Service s3Service;
 
+    @Mock
+    private ChallengerPoolRepository challengerPoolRepository;
+
     private MediaWeightsService mediaWeightsService;
 
     @BeforeEach
     void setUp() {
-        mediaWeightsService = new MediaWeightsService(s3Service);
+        mediaWeightsService = new MediaWeightsService(s3Service, challengerPoolRepository);
     }
 
     // parse: valid files
@@ -316,5 +325,105 @@ class MediaWeightsServiceTest {
         );
 
         assertThatCode(() -> mediaWeightsService.validateWeightsFile(WEIGHTS_URL)).doesNotThrowAnyException();
+    }
+
+    // loadWeights
+
+    @Test
+    void shouldLoadWeightsFromFile() {
+        when(s3Service.readTextFile(WEIGHTS_URL, MediaWeightsService.MAX_FILE_SIZE)).thenReturn(
+            "{ \"image001\": 0.2, \"image002\": 2, \"image003\": -1, }"
+        );
+
+        assertThat(mediaWeightsService.loadWeights(WEIGHTS_URL)).containsExactly(
+            Map.entry("image001", 0.2),
+            Map.entry("image002", 1.0),
+            Map.entry("image003", 0.0)
+        );
+    }
+
+    @Test
+    void shouldReadWeightsFileAtEachLoad() {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{ \"image001\": 1 }", "{ \"image001\": 0 }");
+
+        assertThat(mediaWeightsService.loadWeights(WEIGHTS_URL)).containsExactly(Map.entry("image001", 1.0));
+        assertThat(mediaWeightsService.loadWeights(WEIGHTS_URL)).containsExactly(Map.entry("image001", 0.0));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "  " })
+    void shouldLoadNoWeightsWithoutWeightsFile(String weightsUrl) {
+        assertThat(mediaWeightsService.loadWeights(weightsUrl)).isEmpty();
+        assertThat(mediaWeightsService.loadWeights(null)).isEmpty();
+        verify(s3Service, never()).readTextFile(anyString(), anyInt());
+    }
+
+    @Test
+    void shouldLoadNoWeightsFromInvalidFile() {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{ \"image001\": \"high\" }");
+
+        assertThat(mediaWeightsService.loadWeights(WEIGHTS_URL)).isEmpty();
+    }
+
+    @Test
+    void shouldLoadNoWeightsFromTooLargeFile() {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenThrow(new S3Service.FileTooLargeException(WEIGHTS_URL, 10));
+
+        assertThat(mediaWeightsService.loadWeights(WEIGHTS_URL)).isEmpty();
+    }
+
+    @Test
+    void shouldLoadNoWeightsFromInvalidUrl() {
+        when(s3Service.readTextFile(eq("not-a-url"), anyInt())).thenThrow(new IllegalArgumentException("Invalid S3 URL"));
+
+        assertThat(mediaWeightsService.loadWeights("not-a-url")).isEmpty();
+    }
+
+    @Test
+    void shouldLoadNoWeightsFromMissingFile() {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenThrow(NoSuchKeyException.builder().statusCode(404).build());
+
+        assertThat(mediaWeightsService.loadWeights(WEIGHTS_URL)).isEmpty();
+    }
+
+    @Test
+    void shouldLoadNoWeightsFromUnreachableFile() {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenThrow(SdkClientException.create("Unable to connect"));
+
+        assertThat(mediaWeightsService.loadWeights(WEIGHTS_URL)).isEmpty();
+    }
+
+    @Test
+    void shouldLoadNoWeightsOnUnexpectedError() {
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenThrow(new IllegalStateException("Unexpected"));
+
+        assertThat(mediaWeightsService.loadWeights(WEIGHTS_URL)).isEmpty();
+    }
+
+    // findPoolWeights
+
+    @Test
+    void shouldFindWeightsOfPool() {
+        when(challengerPoolRepository.findByIdAndSurveyId(2L, 1L)).thenReturn(
+            Optional.of(new ChallengerPool().id(2L).weightsURL(WEIGHTS_URL))
+        );
+        when(s3Service.readTextFile(eq(WEIGHTS_URL), anyInt())).thenReturn("{ \"image001\": 0.5 }");
+
+        assertThat(mediaWeightsService.findPoolWeights(1L, 2L)).contains(Map.of("image001", 0.5));
+    }
+
+    @Test
+    void shouldFindNoWeightsForPoolWithoutWeightsFile() {
+        when(challengerPoolRepository.findByIdAndSurveyId(2L, 1L)).thenReturn(Optional.of(new ChallengerPool().id(2L)));
+
+        assertThat(mediaWeightsService.findPoolWeights(1L, 2L)).contains(Map.of());
+        verify(s3Service, never()).readTextFile(anyString(), anyInt());
+    }
+
+    @Test
+    void shouldNotFindWeightsOfUnknownPool() {
+        when(challengerPoolRepository.findByIdAndSurveyId(2L, 1L)).thenReturn(Optional.empty());
+
+        assertThat(mediaWeightsService.findPoolWeights(1L, 2L)).isEmpty();
     }
 }

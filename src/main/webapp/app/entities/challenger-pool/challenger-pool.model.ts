@@ -11,4 +11,10 @@ export interface IChallengerPool {
   surveyId?: number | null;
 }
 
+/**
+ * Draw weights of the media of a pool, by media ID (the media file name without extension).
+ * A media missing from the weights has a weight of 1.
+ */
+export type MediaWeights = Record<string, number>;
+
 export type NewChallengerPool = Omit<IChallengerPool, 'id'> & { id: null };
