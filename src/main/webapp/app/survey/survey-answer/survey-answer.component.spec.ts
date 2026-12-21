@@ -609,4 +609,35 @@ describe('SurveyAnswerComponent - Pools loading', () => {
     expect(component.showPoolIntroduction()).toBe(false);
     expect(POOL_2_IDS).toEqual(expect.arrayContaining(drawnIds(component)));
   });
+
+  it('should not draw the current match again when another pool is loaded', () => {
+    const component = createComponent();
+    component.ngOnInit();
+    flushPool(POOL_1_URL, 21, POOL_1_IDS);
+    const challengerOne = component.challengerOne();
+    const challengerTwo = component.challengerTwo();
+    const matchStarts = component.matchStarts;
+
+    flushPool(POOL_2_URL, 22, POOL_2_IDS);
+
+    expect(component.challengerOne()).toBe(challengerOne);
+    expect(component.challengerTwo()).toBe(challengerTwo);
+    expect(component.matchStarts).toBe(matchStarts);
+    expect(component.challengerPools()[1].map(challenger => challenger.id)).toEqual(POOL_2_IDS);
+  });
+
+  it('should not remove media from the pool without displaying them when another pool is loaded, with unique challengers', () => {
+    const component = createComponent({ ...survey, uniqueChallengers: true });
+    component.ngOnInit();
+    flushPool(POOL_1_URL, 21, ['image001', 'image002', 'image003', 'image004']);
+
+    flushPool(POOL_2_URL, 22, POOL_2_IDS);
+
+    // Only the 2 media of the displayed match are removed from the first pool
+    const remainingIds = component.challengerPools()[0].map(challenger => challenger.id);
+    expect(remainingIds).toHaveLength(2);
+    expect([...remainingIds, ...drawnIds(component)].sort()).toEqual(['image001', 'image002', 'image003', 'image004']);
+    // The second pool is untouched until the participant reaches it
+    expect(component.challengerPools()[1]).toHaveLength(3);
+  });
 });

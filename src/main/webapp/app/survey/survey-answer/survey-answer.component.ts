@@ -132,7 +132,13 @@ export class SurveyAnswerComponent implements OnInit {
 
     this.initNbOfMatches();
 
-    this.initNextMatch();
+    // Draw a match only if the participant is waiting for the media of this pool: the media of the other pools are
+    // only stored, so that the match being answered is not drawn again (which would also remove its media from the
+    // pool without displaying them, with unique challengers)
+    this.updateCurrentPoolIndex();
+    if (poolIndex === this.currentPoolIndex) {
+      this.initNextMatch();
+    }
   }
 
   initNbOfMatches(): void {
