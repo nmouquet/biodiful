@@ -181,10 +181,24 @@ export class SurveyAnswerComponent implements OnInit {
       return;
     }
 
-    // Load 2 random challengers from the current pool
-    const currentPool = this.challengerPools()[this.currentPoolIndex];
-    this.initNextChallengers(currentPool);
+    this.startMatchOfCurrentPool();
+  }
 
+  /**
+   * Draws the 2 challengers of the next match from the current pool.
+   * If the media of the current pool are not loaded yet, the loader is displayed instead:
+   * the match is drawn when they are loaded (see onGetChallengersSuccess).
+   */
+  startMatchOfCurrentPool(): void {
+    const currentPool = this.challengerPools()[this.currentPoolIndex] as Challenger[] | undefined;
+    if (!currentPool) {
+      // Hide the previous match, so that it cannot be answered again while the current pool is loading
+      this.challengerOne.set(undefined);
+      this.challengerTwo.set(undefined);
+      return;
+    }
+
+    this.initNextChallengers(currentPool);
     this.matchStarts = dayjs();
   }
 
@@ -315,9 +329,7 @@ export class SurveyAnswerComponent implements OnInit {
     this.showPoolIntroduction.set(false);
 
     // Now start the first match for this pool
-    const currentPool = this.challengerPools()[this.currentPoolIndex];
-    this.initNextChallengers(currentPool);
-    this.matchStarts = dayjs();
+    this.startMatchOfCurrentPool();
   }
 
   getPercentAdvancement(): number {

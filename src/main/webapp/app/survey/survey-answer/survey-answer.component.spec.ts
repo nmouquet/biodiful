@@ -480,3 +480,133 @@ describe('SurveyAnswerComponent - Weighted draw', () => {
     expect(component.challengerTwo()).toBeDefined();
   });
 });
+
+describe('SurveyAnswerComponent - Pools loading', () => {
+  const POOL_1_URL = 'https://test-bucket.s3.fr-par.scw.cloud/pool-1/';
+  const POOL_2_URL = 'https://test-bucket.s3.fr-par.scw.cloud/pool-2/';
+  const POOL_1_IDS = ['image001', 'image002', 'image003'];
+  const POOL_2_IDS = ['image101', 'image102', 'image103'];
+
+  const survey: ISurvey = {
+    id: 6,
+    surveyName: 'Survey with 2 pools',
+    formURL: 'https://forms.google.com/test?entry=',
+    open: true,
+    language: 'EN',
+    uniqueChallengers: false,
+    external: false,
+    challengerPools: [
+      { id: 21, poolOrder: 1, challengersURL: POOL_1_URL, numberOfMatches: 2 },
+      { id: 22, poolOrder: 2, challengersURL: POOL_2_URL, numberOfMatches: 2 },
+    ],
+  };
+
+  let httpMock: HttpTestingController;
+  let alertSpy: jest.SpyInstance;
+
+  const createComponent = (testedSurvey: ISurvey = survey): SurveyAnswerComponent => {
+    TestBed.configureTestingModule({
+      imports: [SurveyAnswerComponent],
+      providers: [
+        provideTranslateService(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ survey: testedSurvey }),
+            snapshot: { queryParamMap: convertToParamMap({}) },
+          },
+        },
+      ],
+    });
+    httpMock = TestBed.inject(HttpTestingController);
+    return TestBed.createComponent(SurveyAnswerComponent).componentInstance;
+  };
+
+  const flushPool = (folderUrl: string, poolId: number, ids: string[]): void => {
+    httpMock
+      .expectOne(req => req.url === '/api/s3/list-media' && req.params.get('folderUrl') === folderUrl)
+      .flush({ mediaUrls: ids.map(id => `${folderUrl}${id}.jpg?X-Amz-Signature=test`) });
+    httpMock.expectOne(`api/surveys/6/pools/${poolId}/weights`).flush({});
+  };
+
+  const drawnIds = (component: SurveyAnswerComponent): (string | undefined)[] => [
+    component.challengerOne()?.id,
+    component.challengerTwo()?.id,
+  ];
+
+  const answerCurrentMatch = (component: SurveyAnswerComponent): void => {
+    component.addWinner(component.challengerOne()!);
+  };
+
+  beforeEach(() => {
+    alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => undefined);
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    jest.restoreAllMocks();
+  });
+
+  it('should wait for the first pool when the second pool is loaded first', () => {
+    const component = createComponent();
+    component.ngOnInit();
+
+    flushPool(POOL_2_URL, 22, POOL_2_IDS);
+
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(drawnIds(component)).toEqual([undefined, undefined]);
+
+    flushPool(POOL_1_URL, 21, POOL_1_IDS);
+
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(component.currentPoolIndex).toBe(0);
+    expect(POOL_1_IDS).toEqual(expect.arrayContaining(drawnIds(component)));
+  });
+
+  it('should wait for the second pool when the participant reaches it before it is loaded', () => {
+    const component = createComponent();
+    component.ngOnInit();
+    flushPool(POOL_1_URL, 21, POOL_1_IDS);
+
+    answerCurrentMatch(component);
+    answerCurrentMatch(component);
+
+    // The 2 matches of the first pool are answered: the loader is displayed while the second pool is loading
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(component.currentPoolIndex).toBe(1);
+    expect(drawnIds(component)).toEqual([undefined, undefined]);
+
+    flushPool(POOL_2_URL, 22, POOL_2_IDS);
+
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(POOL_2_IDS).toEqual(expect.arrayContaining(drawnIds(component)));
+  });
+
+  it('should wait for the second pool when its introduction is closed before it is loaded', () => {
+    const testedSurvey: ISurvey = {
+      ...survey,
+      challengerPools: [survey.challengerPools![0], { ...survey.challengerPools![1], introductionMessage: '<p>Pool 2</p>' }],
+    };
+    const component = createComponent(testedSurvey);
+    component.ngOnInit();
+    flushPool(POOL_1_URL, 21, POOL_1_IDS);
+    answerCurrentMatch(component);
+    answerCurrentMatch(component);
+    expect(component.showPoolIntroduction()).toBe(true);
+
+    component.onPoolIntroductionStart();
+
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(component.showPoolIntroduction()).toBe(false);
+    expect(drawnIds(component)).toEqual([undefined, undefined]);
+
+    flushPool(POOL_2_URL, 22, POOL_2_IDS);
+
+    // The introduction is not displayed again
+    expect(component.showPoolIntroduction()).toBe(false);
+    expect(POOL_2_IDS).toEqual(expect.arrayContaining(drawnIds(component)));
+  });
+});
